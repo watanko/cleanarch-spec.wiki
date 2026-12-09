@@ -1,119 +1,58 @@
-# cleanarch-gate v0.8.0 Wiki
+# CleanArch Gate v0.8.0 仕様ガイド
 
-`watanko/cleanarch-gate` は、Python プロジェクトにクリーンアーキテクチャの5層構成を導入し、依存ルール・テスト・形式検証をまとめて検査するためのツールである。ソースコードは [GitHub リポジトリ](https://github.com/watanko/cleanarch-gate)、技術仕様は [README.md](https://github.com/watanko/cleanarch-gate/blob/main/README.md) にまとまっている。
+CleanArch Gate v0.8.0（コミット [`784e3e39`](https://github.com/watanko/cleanarch-gate/tree/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8)）の日本語仕様ガイドである。Python プロジェクトのアーキテクチャ境界、ドメイン記述、形式検証、テスト契約、マイグレーション互換性までを用途別に案内する。
 
-このページでは、初めて使う Python 開発者が手元でサンプルプロジェクトを生成して動かし、日々の検査とレポート確認まで進める手順を順にまとめる。
+初めて使う場合は [Quickstart](https://github.com/watanko/cleanarch-gate/wiki/Quickstart) から進める。個別のコマンド、制約、検証手順、診断コードの詳細は該当する仕様ページを参照する。
 
-## 目的
+## 導入と基本操作
 
-Python でクリーンアーキテクチャを採用しても、実装が進むにつれて層をまたぐ import や責務の混在が起きやすい。`cleanarch-gate` は次の2点を自動化することで、設計と実装のずれを防ぐ。
+| やりたいこと | 参照ページ | 内容 |
+| --- | --- | --- |
+| 導入から最初の検証、CI 組み込みまで進める | [導入、利用と CI](https://github.com/watanko/cleanarch-gate/wiki/Quickstart) | 最短の利用手順と運用への組み込み方 |
+| サブコマンド、フラグ、設定ファイルを確認する | [CLI と設定のリファレンス](https://github.com/watanko/cleanarch-gate/wiki/CLI-and-Configuration) | CLI オプションと設定項目の仕様 |
+| 検証設定を `verification.toml` で記述する | [verification.toml 全仕様](https://github.com/watanko/cleanarch-gate/wiki/Verification-Manifest) | 検証マニフェストの構造と各セクションの定義 |
 
-- 5層構造のひな形生成と、依存方向・静的ルールの機械的な検査（`cleanarch init` / `cleanarch check`）
-- ユニットテスト、プロパティベーステスト、変異テスト、形式検証の一括実行（`cleanarch test` / `cleanarch mutate` / `cleanarch verify`）
+## 構造と Python 記述の制約
 
-## クイックスタート
+レイヤ間の依存ルールや、静的検査で受理・拒否される Python 構文の範囲を確認するときに使う。
 
-まずは手元でタスク保存デモを生成し、`Saved: 最初のタスク` と出力されるところまで動かす。
+| やりたいこと | 参照ページ | 内容 |
+| --- | --- | --- |
+| レイヤの役割、依存グラフ、import 規約を確認する | [役割、依存グラフと import](https://github.com/watanko/cleanarch-gate/wiki/Architecture) | 許可・禁止される依存方向とモジュール配置 |
+| strict モードの型・宣言ルールを確認する | [strict の Python 宣言と制約](https://github.com/watanko/cleanarch-gate/wiki/Strict-Python) | strict 対象コードで要求される宣言と制約 |
+| ドメイン層で使える Python 部分言語を確認する | [ドメインの Python 部分言語](https://github.com/watanko/cleanarch-gate/wiki/Domain-Language) | ドメインロジックで認識・拒否される構文と表現 |
+| 許可される組み込み・import の一覧を確認する | [組み込み・import の許可リスト](https://github.com/watanko/cleanarch-gate/wiki/Allow-Lists) | 静的検査で許可される組み込み・import の一覧 |
 
-### 事前に用意するもの
+## 形式検証とモデル検査
 
-- Python 3.11 以上
-- Git
-- uv
-- Java 21（全検査を実行する場合。生成される CI 設定と同じバージョン）
+状態遷移、論理式、構造制約をツールで検査し、実装との整合性を確かめるときに使う。
 
-### 実行手順
+| やりたいこと | 参照ページ | 内容 |
+| --- | --- | --- |
+| 有限状態機械の定義と TLC によるモデル検査を行う | [有限状態機械と TLC](https://github.com/watanko/cleanarch-gate/wiki/State-Machines) | 状態遷移モデルの記述と TLC 検証の扱い |
+| Z3 で関数・決定表・畳み込みの性質を検証する | [Z3 の関数・決定表・畳み込み検証](https://github.com/watanko/cleanarch-gate/wiki/Symbolic-Proofs) | 記号実行・SMT 検証の対象と反例の読み方 |
+| Alloy モデルと実装の適合性を検査する | [Alloy と実装の適合検査](https://github.com/watanko/cleanarch-gate/wiki/Alloy-and-Conformance) | Alloy 仕様と実装の対応付けと検査手順 |
 
-公開リポジトリをクローンして wheel をビルドし、生成したデモプロジェクトへ組み込んで検査・実行する。
+## テスト・永続化・副作用の検証
 
-```bash
-git clone https://github.com/watanko/cleanarch-gate.git
-cd cleanarch-gate
-uv sync --locked
-uv build --wheel
-uv run --locked cleanarch init ../task-demo --package task_demo
-mkdir -p ../task-demo/vendor
-cp dist/cleanarch_gate-0.8.0-py3-none-any.whl ../task-demo/vendor/
-cd ../task-demo
-uv add vendor/cleanarch_gate-0.8.0-py3-none-any.whl
-uv run --locked cleanarch check
-uv run --locked python -m task_demo.bootstrap "最初のタスク" --db demo.sqlite3
-```
+テスト層の分離、変異テスト、トランザクション境界、SQLite マイグレーションの互換性を扱う。
 
-最後のコマンドで次の出力が返れば成功である。
+| やりたいこと | 参照ページ | 内容 |
+| --- | --- | --- |
+| レイヤ別のテスト構成と再利用可能な契約テストを書く | [レイヤ別のテストと再利用する契約](https://github.com/watanko/cleanarch-gate/wiki/Layered-Tests) | 各レイヤのテスト責務と契約テストの再利用 |
+| 変異テストを実行し結果を解釈する | [変異テストと結果の解釈](https://github.com/watanko/cleanarch-gate/wiki/Mutation-Testing) | ミュータントの分類と生き残りへの対処 |
+| 副作用の隔離とトランザクション境界を検証する | [副作用とトランザクションの検証](https://github.com/watanko/cleanarch-gate/wiki/Transactions) | 副作用の扱いとトランザクション整合性の確認 |
+| SQLite マイグレーションと旧版互換性を検証する | [SQLite マイグレーションと旧版互換](https://github.com/watanko/cleanarch-gate/wiki/Migrations) | スキーマ変更の検証と旧バージョン互換ルール |
 
-```text
-Saved: 最初のタスク
-```
+## 失敗と診断コードの解釈
 
-この時点で、5層構成のプロジェクト生成、静的ルール検査、SQLite へのタスク保存までが一通り動作している。
+実行時にエラーや警告が出た場合は、出力に含まれる診断コードを [診断コードの完全な索引](https://github.com/watanko/cleanarch-gate/wiki/Diagnostics) で引く。各コードの発生条件、拒否されるコードの特徴、修正の方向性を確認できる。
 
-## タスク保存を例にした5層の分担
+また、検証実行時に出力されるレポートや生成ファイルの構造・仕様を確認する場合は [レポートと生成ファイルの仕様](https://github.com/watanko/cleanarch-gate/wiki/Reports-and-Artifacts) を参照する。
 
-先ほど実行した `task_demo` では、「最初のタスク」を保存する処理が次の5層に分かれている。
+## 対象バージョンと一次ソース
 
-- `domain`: 業務のルールを置く層。外部ライブラリや保存先に依存しない。
-- `application`: 処理手順（ユースケース）とポートを置く層。タスクの保存は `TaskRepository` ポートを通して呼び出す。
-- `adapters`: CLI の入力受け取りや出力整形を担う層。
-- `infrastructure`: SQLite などの具体実装を置く層。`TaskRepository` の実装をここに配置する。
-- `bootstrap`: 各層の部品を組み立てて起動する層。
+- 対象バージョン: CleanArch Gate `v0.8.0`
+- 基準コミット: [`watanko/cleanarch-gate@784e3e39`](https://github.com/watanko/cleanarch-gate/tree/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8)
 
-依存は外側から内側へ向かうのが原則である。たとえば `domain` や `application` から外側の層へ依存するような外向き依存を書くと、`uv run --locked cleanarch check` で `CA101` のようなルール違反として検出される。
-
-## 日々の検査とレポートの見方
-
-開発中は目的に応じてコマンドを使い分ける。
-
-- `uv run --locked cleanarch check`: ディレクトリ構成と静的ルールを検査する。
-- `uv run --locked cleanarch test`: 5層それぞれの `unittest`、Hypothesis によるプロパティテスト、ポート契約テストを実行する。
-- `uv run --locked cleanarch mutate`: 変異テストを実行し、テストが実装の変更を検知できるか確認する。
-- `uv run --locked cleanarch verify`: ツール全体の検査、形式検証、設定済みテストをまとめて実行する。
-
-### 全検査の実行
-
-形式検証と変異テストを含む全検査を実行するときは、次のコマンドを使う。レポート出力先（`--test-report` と `--verification-report`）には毎回新しいパスを指定する。
-
-```bash
-uv run --locked cleanarch verify \
-  --require-models \
-  --require-proofs \
-  --require-tests \
-  --require-verification \
-  --mutate \
-  --test-report quality-tests.json \
-  --verification-report verification-report.json
-```
-
-### レポートと形式検証の見方
-
-検査結果は2つの JSON レポートに出力される。ユースケースと検証項目の対応はプロジェクト内の `verification.toml` で定義されている。
-
-- `quality-tests.json`: レイヤ別のテスト結果と変異テストの結果を記録する。
-- `verification-report.json`: ユースケース別のルール、副作用、適合、移行の検証結果を記録する。
-
-`cleanarch verify` が内部で扱う形式検証の役割は次の通りである。
-
-- **TLC**: 有限モデルに対する状態遷移の検査を行う。
-- **Z3**: 対応する Python 部分言語で書かれた契約などを検証する。
-- **Alloy**: 指定範囲の関係モデルを検査し、名前付きの具体例を実際の実装に流す適合検査を行う。生成例では SQLite が観測対象の DB になる。
-
-検査が失敗した場合は、出力やレポートから「失敗した場所」「対象のルール」「具体的な反例」の3点を確認すると原因を追いやすい。
-
-## つまずいたとき
-
-### 長いパッケージ名で Ruff の import 整形が指摘された
-
-`cleanarch init` で長いパッケージ名を指定した際に Ruff の import 整形エラーが出た場合は、生成先のプロジェクトディレクトリで次の2つを順に実行する。
-
-```bash
-uv run --locked ruff check --fix src tests
-uv run --locked ruff format src tests
-```
-
-### 全検査で Java を見つけられない
-
-`cleanarch verify` で Java が見つからないエラーが出た場合は、Java 21 の環境を用意したうえで実行する。PATH から自動検出されない場合は、環境変数 `CLEANARCH_JAVA` に Java 実行ファイルへのパスを指定する。
-
-```bash
-CLEANARCH_JAVA=/path/to/java uv run --locked cleanarch verify ...
-```
+仕様の細部や実装上の挙動を確認する際は、上記コミットのソースコードを一次情報として参照する。
