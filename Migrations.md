@@ -1,10 +1,10 @@
 # SQLite マイグレーションと旧版互換
 
-CleanArch Gate の SQLite マイグレーション検証は、スキーマ変更時に旧版データと旧版バイナリが新スキーマ上で共存できることを自動で確かめる仕組みである。マイグレーション専用の CLI サブコマンドは存在せず、`verification.toml` の `[migration]` セクションに検証仕様を記述して CleanArch Gate の検証実行の一部として走らせる。マニフェスト全体の書式は [Verification-Manifest](https://github.com/watanko/cleanarch-gate/wiki/Verification-Manifest)、実行コマンドは [CLI-and-Configuration](https://github.com/watanko/cleanarch-gate/wiki/CLI-and-Configuration) を参照する。
+CleanArch Spec の SQLite マイグレーション検証は、スキーマ変更時に旧版データと旧版バイナリが新スキーマ上で共存できることを自動で確かめる仕組みである。マイグレーション専用の CLI サブコマンドは存在せず、`verification.toml` の `[migration]` セクションに検証仕様を記述して CleanArch Spec の検証実行の一部として走らせる。マニフェスト全体の書式は [Verification-Manifest](https://github.com/watanko/cleanarch-spec/wiki/Verification-Manifest)、実行コマンドは [CLI-and-Configuration](https://github.com/watanko/cleanarch-spec/wiki/CLI-and-Configuration) を参照する。
 
 ## `[migration]` の設定と移行 SQL の配置
 
-[verification_plan.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/verification_plan.py) の `_migration` と `_scripts` が設定と SQL ファイルを検証する。設定例は [scaffold_verification.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/scaffold_verification.py) にある。
+[verification_plan.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/verification_plan.py) の `_migration` と `_scripts` が設定と SQL ファイルを検証する。設定例は [scaffold_verification.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/scaffold_verification.py) にある。
 
 ```toml
 [migration]
@@ -39,7 +39,7 @@ read = "tests.verification.drivers.read_titles"
 
 ## SQLite バージョン管理・禁止操作・整合性検査
 
-マイグレーション適用は [verification_worker.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/verification_worker.py) の `_migrate` が担当する。
+マイグレーション適用は [verification_worker.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/verification_worker.py) の `_migrate` が担当する。
 
 1. 現在の `PRAGMA user_version` を取得し、`0 <= version <= target <= len(scripts)` を確認する。
 2. `PRAGMA foreign_keys = ON` を有効にする。
@@ -106,14 +106,14 @@ read = "tests.verification.drivers.read_titles"
 | `The current reader must understand previous data.` | `previous` 時点で書かれた `"old-data"` を `read` が復元できていない |
 | `Legacy and current writers must coexist on the expanded schema.` | 新スキーマで追加した列に `NOT NULL`（既定値なし）を付けるなどして `legacy-write` の挿入が失敗している、または `read` が混在データを取りこぼしている |
 
-その他の診断コードについては [Diagnostics](https://github.com/watanko/cleanarch-gate/wiki/Diagnostics) を参照する。
+その他の診断コードについては [Diagnostics](https://github.com/watanko/cleanarch-spec/wiki/Diagnostics) を参照する。
 
 ## 保証範囲と関連ページ
 
 この検証が保証するのは、SQLite の `user_version` に基づく単調な前方アップグレード、公開済み SQL の不変性、`integrity_check` と `foreign_key_check` の通過、および `previous` と `current` の 1 世代間におけるデータ・書き込み共存である。本番環境への自動デプロイ、ダウングレード（ロールバック）、SQLite 以外の RDBMS、複数プロセスからの同時実行ロック競合までは対象としない。
 
-- 仕様ガイドの入口: [Home](https://github.com/watanko/cleanarch-gate/wiki/Home)
-- マニフェスト仕様: [Verification-Manifest](https://github.com/watanko/cleanarch-gate/wiki/Verification-Manifest)
-- 副作用とトランザクションの検証: [Transactions](https://github.com/watanko/cleanarch-gate/wiki/Transactions)
-- CLI と設定: [CLI-and-Configuration](https://github.com/watanko/cleanarch-gate/wiki/CLI-and-Configuration)
-- 診断コード索引: [Diagnostics](https://github.com/watanko/cleanarch-gate/wiki/Diagnostics)
+- 仕様ガイドの入口: [Home](https://github.com/watanko/cleanarch-spec/wiki/Home)
+- マニフェスト仕様: [Verification-Manifest](https://github.com/watanko/cleanarch-spec/wiki/Verification-Manifest)
+- 副作用とトランザクションの検証: [Transactions](https://github.com/watanko/cleanarch-spec/wiki/Transactions)
+- CLI と設定: [CLI-and-Configuration](https://github.com/watanko/cleanarch-spec/wiki/CLI-and-Configuration)
+- 診断コード索引: [Diagnostics](https://github.com/watanko/cleanarch-spec/wiki/Diagnostics)

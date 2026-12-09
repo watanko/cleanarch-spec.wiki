@@ -1,8 +1,8 @@
 # ドメインの Python 部分言語
 
-CleanArch Gate の `domain` レイヤでは、副作用や暗黙の動的挙動を排除し、静的検査や形式検証の対象にできる Python 部分言語を強制する。対象範囲は `domain` ロールに属するモジュールのレコード、列挙型、操作関数、メソッド本体である。
+CleanArch Spec の `domain` レイヤでは、副作用や暗黙の動的挙動を排除し、静的検査や形式検証の対象にできる Python 部分言語を強制する。対象範囲は `domain` ロールに属するモジュールのレコード、列挙型、操作関数、メソッド本体である。
 
-部分言語の本体検査は [domain_dsl.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/adapters/domain_dsl.py#L1-L257) で、宣言やデコレータの制約は [strict_python.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/adapters/strict_python.py#L420-L559) で実装している。宣言全体の規則は [Strict-Python](https://github.com/watanko/cleanarch-gate/wiki/Strict-Python) も参照する。
+部分言語の本体検査は [domain_dsl.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/adapters/domain_dsl.py#L1-L257) で、宣言やデコレータの制約は [strict_python.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/adapters/strict_python.py#L420-L559) で実装している。宣言全体の規則は [Strict-Python](https://github.com/watanko/cleanarch-spec/wiki/Strict-Python) も参照する。
 
 ## 不変レコードと列挙型を定義する
 
@@ -23,7 +23,7 @@ CleanArch Gate の `domain` レイヤでは、副作用や暗黙の動的挙動�
 
 コンストラクタに `__init__` を自作することは禁止されており、dataclass が生成するコンストラクタを使う（`CA114`）。
 
-なお、`StrEnum` 型のフィールドを持つドメインレコードは有限状態機械のモデルとして扱われるため、`@machine` デコレータを付けずに定義すると `CA150` で拒否される。状態を表現しない値レコードで候補を制限したい場合は `Literal[...]` を使い、状態遷移を持つレコードは `@machine` を付けて定義する。詳細は [State-Machines](https://github.com/watanko/cleanarch-gate/wiki/State-Machines) を参照する。
+なお、`StrEnum` 型のフィールドを持つドメインレコードは有限状態機械のモデルとして扱われるため、`@machine` デコレータを付けずに定義すると `CA150` で拒否される。状態を表現しない値レコードで候補を制限したい場合は `Literal[...]` を使い、状態遷移を持つレコードは `@machine` を付けて定義する。詳細は [State-Machines](https://github.com/watanko/cleanarch-spec/wiki/State-Machines) を参照する。
 
 ### 列挙型
 
@@ -126,12 +126,12 @@ def normalize_code(raw: str) -> str:
 
 ドメイン部分言語は、上位の検証機能と組み合わせて使う前提で設計されている。
 
-- **有限状態機械（`@machine`）**: `StrEnum` 型のフィールドを持つドメインレコードには `@machine` が必須であり、未指定の場合は `CA150` になる。`@machine` を付けたレコードでは、元の値を変更せず新しいモデルを返す遷移メソッドを定義する。詳細は [State-Machines](https://github.com/watanko/cleanarch-gate/wiki/State-Machines) を参照する。
-- **記号証明（`fold_contract` など）**: ドメインのトップレベル関数には、`fold_contract` を含む証明用デコレータを 1 つ付けられる。部分言語で許された `ValueError` / `TypeError` による前提チェックや不変条件、および再帰禁止の制約が、Z3 による決定表や畳み込みの検証の前提になる。詳細は [Symbolic-Proofs](https://github.com/watanko/cleanarch-gate/wiki/Symbolic-Proofs) を参照する。
+- **有限状態機械（`@machine`）**: `StrEnum` 型のフィールドを持つドメインレコードには `@machine` が必須であり、未指定の場合は `CA150` になる。`@machine` を付けたレコードでは、元の値を変更せず新しいモデルを返す遷移メソッドを定義する。詳細は [State-Machines](https://github.com/watanko/cleanarch-spec/wiki/State-Machines) を参照する。
+- **記号証明（`fold_contract` など）**: ドメインのトップレベル関数には、`fold_contract` を含む証明用デコレータを 1 つ付けられる。部分言語で許された `ValueError` / `TypeError` による前提チェックや不変条件、および再帰禁止の制約が、Z3 による決定表や畳み込みの検証の前提になる。詳細は [Symbolic-Proofs](https://github.com/watanko/cleanarch-spec/wiki/Symbolic-Proofs) を参照する。
 
 ## 失敗の読み方と修正パターン
 
-`CA124` と `CA130` はいずれもファイルパス・行番号・列番号と具体的な理由メッセージを返す。代表的な失敗と修正パターンを以下に示す。診断コード全体の索引は [Diagnostics](https://github.com/watanko/cleanarch-gate/wiki/Diagnostics) にある。
+`CA124` と `CA130` はいずれもファイルパス・行番号・列番号と具体的な理由メッセージを返す。代表的な失敗と修正パターンを以下に示す。診断コード全体の索引は [Diagnostics](https://github.com/watanko/cleanarch-spec/wiki/Diagnostics) にある。
 
 ### 1. 許可外の演算子やリテラル（`CA124`）
 
@@ -230,7 +230,7 @@ def make_item(raw: str) -> Item:
 
 ## 関連ページ
 
-- [Strict-Python](https://github.com/watanko/cleanarch-gate/wiki/Strict-Python): `domain` を含む各ロールの宣言・クラス・メソッド制約
-- [State-Machines](https://github.com/watanko/cleanarch-gate/wiki/State-Machines): `@machine` による有限状態機械と TLC 検証
-- [Symbolic-Proofs](https://github.com/watanko/cleanarch-gate/wiki/Symbolic-Proofs): `fold_contract` などの Z3 による関数・決定表・畳み込み検証
-- [Diagnostics](https://github.com/watanko/cleanarch-gate/wiki/Diagnostics): `CA124` や `CA130` を含む診断コード一覧
+- [Strict-Python](https://github.com/watanko/cleanarch-spec/wiki/Strict-Python): `domain` を含む各ロールの宣言・クラス・メソッド制約
+- [State-Machines](https://github.com/watanko/cleanarch-spec/wiki/State-Machines): `@machine` による有限状態機械と TLC 検証
+- [Symbolic-Proofs](https://github.com/watanko/cleanarch-spec/wiki/Symbolic-Proofs): `fold_contract` などの Z3 による関数・決定表・畳み込み検証
+- [Diagnostics](https://github.com/watanko/cleanarch-spec/wiki/Diagnostics): `CA124` や `CA130` を含む診断コード一覧

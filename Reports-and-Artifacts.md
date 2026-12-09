@@ -1,8 +1,8 @@
 # レポートと生成ファイルの仕様
 
-CleanArch Gate v0.8.0 は、静的検査の診断結果を標準出力へ JSON 形式で出力するほか、形式検証モデルや実行ログ、ユースケース検証レポート、レイヤ別テスト・変異テストレポートをファイルとして保存できる。各出力の生成条件、ディレクトリ構成、JSON フィールドの意味と精査手順をまとめる。
+CleanArch Spec v0.9.0 は、静的検査の診断結果を標準出力へ JSON 形式で出力するほか、形式検証モデルや実行ログ、ユースケース検証レポート、レイヤ別テスト・変異テストレポートをファイルとして保存できる。各出力の生成条件、ディレクトリ構成、JSON フィールドの意味と精査手順をまとめる。
 
-コマンド全体のオプション体系は [CLI と設定のリファレンス](https://github.com/watanko/cleanarch-gate/wiki/CLI-and-Configuration)、診断コード一覧は [診断コードの完全な索引](https://github.com/watanko/cleanarch-gate/wiki/Diagnostics) を参照する。
+コマンド全体のオプション体系は [CLI と設定のリファレンス](https://github.com/watanko/cleanarch-spec/wiki/CLI-and-Configuration)、診断コード一覧は [診断コードの完全な索引](https://github.com/watanko/cleanarch-spec/wiki/Diagnostics) を参照する。
 
 ## 出力の全体像と指定方法
 
@@ -15,11 +15,11 @@ CleanArch Gate v0.8.0 は、静的検査の診断結果を標準出力へ JSON �
 | `verification.toml` の実行証跡 | `--verification-report <FILE>` | ユースケース検証レポート JSON |
 | レイヤ別テストと変異テストの証跡 | `--test-report <FILE>` | テスト・変異テストレポート JSON（雛形では `quality-tests.json`） |
 
-`--emit-models` の出力先ディレクトリは存在しない新規パスである必要がある（[tlc.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/tlc.py#L34-L35)、[cli.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/bootstrap/cli.py#L342-L343)）。同様に `--verification-report` と `--test-report` は排他作成モード（`"x"`）で開かれるため、既存ファイルの上書きは拒否される（[verification_runtime.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/verification_runtime.py#L140)、[mutation.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/mutation.py#L94)）。
+`--emit-models` の出力先ディレクトリは存在しない新規パスである必要がある（[tlc.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/tlc.py#L34-L35)、[cli.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/bootstrap/cli.py#L342-L343)）。同様に `--verification-report` と `--test-report` は排他作成モード（`"x"`）で開かれるため、既存ファイルの上書きは拒否される（[verification_runtime.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/verification_runtime.py#L140)、[mutation.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/mutation.py#L94)）。
 
 ## 静的検査の JSON 診断
 
-`cleanarch check --format json` を実行すると、標準出力に単一の JSON オブジェクトが出力される（[cli.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/bootstrap/cli.py#L316-L326)）。終了コードは診断が 0 件なら `0`、1 件以上なら `1` である。
+`cleanarch check --format json` を実行すると、標準出力に単一の JSON オブジェクトが出力される（[cli.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/bootstrap/cli.py#L316-L326)）。終了コードは診断が 0 件なら `0`、1 件以上なら `1` である。
 
 | フィールド | 型 | 意味 |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ CleanArch Gate v0.8.0 は、静的検査の診断結果を標準出力へ JSON �
 
 ## 状態機械の TLA+ 成果物
 
-`--emit-models <DIR>` を指定して状態機械検証を実行すると、各状態機械名ごとのサブディレクトリ `<DIR>/<machine.name>/` に以下のファイルが書き出される（[tlc.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/tlc.py#L46-L108)）。状態機械の記述規則は [有限状態機械と TLC](https://github.com/watanko/cleanarch-gate/wiki/State-Machines) を参照する。
+`--emit-models <DIR>` を指定して状態機械検証を実行すると、各状態機械名ごとのサブディレクトリ `<DIR>/<machine.name>/` に以下のファイルが書き出される（[tlc.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/tlc.py#L46-L108)）。状態機械の記述規則は [有限状態機械と TLC](https://github.com/watanko/cleanarch-spec/wiki/State-Machines) を参照する。
 
 | ファイル | 生成タイミング | 内容 |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ CleanArch Gate v0.8.0 は、静的検査の診断結果を標準出力へ JSON �
 | `tlc.txt` | TLC 実行後 | TLC の標準出力と標準エラー出力を結合した生ログ |
 | `counterexample.json` | 違反検出時のみ | 反例トレースを Python のフィールド名・引数名へ復号した JSON 配列 |
 
-`source-map.json` は [tla.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/application/tla.py#L152-L179) で生成され、次のフィールドを持つ。
+`source-map.json` は [tla.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/application/tla.py#L152-L179) で生成され、次のフィールドを持つ。
 
 - `machine`: 状態機械名
 - `source`: 定義位置（`path`、`line`、`column`）
@@ -55,11 +55,11 @@ TLC が終了コード 10〜14（`TLC_VIOLATIONS`）を返すと `CA151` が出�
 
 ## Z3 と Alloy の成果物
 
-`--emit-models <DIR>` は、Z3 の記号検証と Alloy の関係検証の成果物もそれぞれ `<DIR>/smt/` と `<DIR>/relations/` に保存する（[cli.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/bootstrap/cli.py#L344-L349)）。
+`--emit-models <DIR>` は、Z3 の記号検証と Alloy の関係検証の成果物もそれぞれ `<DIR>/smt/` と `<DIR>/relations/` に保存する（[cli.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/bootstrap/cli.py#L344-L349)）。
 
 ### Z3（`<DIR>/smt/<proof.name>/`）
 
-Z3 の各証明単位について、証明義務ごとの `.smt2` スクリプトと集計用の `report.json` が生成される（[smt.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/smt.py#L64-L115)）。詳細は [Z3 の関数・決定表・畳み込み検証](https://github.com/watanko/cleanarch-gate/wiki/Symbolic-Proofs) を参照する。
+Z3 の各証明単位について、証明義務ごとの `.smt2` スクリプトと集計用の `report.json` が生成される（[smt.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/smt.py#L64-L115)）。詳細は [Z3 の関数・決定表・畳み込み検証](https://github.com/watanko/cleanarch-spec/wiki/Symbolic-Proofs) を参照する。
 
 - `001.smt2`、`002.smt2` ...（`.smt2`）: 1 始まりの連番で保存される SMT-LIB 2 クエリ
 - `report.json`: `family`、`source`、`source_sha256`、`obligations` を含む JSON。`obligations` の各要素は `obligation`（義務名）、`expected`（期待結果 `sat` / `unsat`）、`actual`（実測結果）、`counterexample`（反例変数の割り当て辞書）を持つ
@@ -68,7 +68,7 @@ Z3 の各証明単位について、証明義務ごとの `.smt2` スクリプ�
 
 ### Alloy（`<DIR>/relations/<stem>/`）
 
-`formal/*.als` ごとに Alloy の実行ディレクトリが `<DIR>/relations/<ファイル名幹>/` へ複製され、元の `.als` ファイルと `source.sha256` が追加される（[alloy.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/alloy.py#L146-L152)）。詳細は [Alloy と実装の適合検査](https://github.com/watanko/cleanarch-gate/wiki/Alloy-and-Conformance) を参照する。
+`formal/*.als` ごとに Alloy の実行ディレクトリが `<DIR>/relations/<ファイル名幹>/` へ複製され、元の `.als` ファイルと `source.sha256` が追加される（[alloy.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/alloy.py#L146-L152)）。詳細は [Alloy と実装の適合検査](https://github.com/watanko/cleanarch-spec/wiki/Alloy-and-Conformance) を参照する。
 
 - `receipt.json`: Alloy CLI が出力するコマンド実行レシート。`commands` 配下に各 `run` / `check` コマンドの結果が記録される
 - 解インスタンスファイル: 適合検査の witness が必要な場合は XML（`<command>-solution-0.xml`）、それ以外は JSON 形式で保存される
@@ -77,7 +77,7 @@ Z3 の各証明単位について、証明義務ごとの `.smt2` スクリプ�
 
 ## ユースケース検証レポート（`--verification-report`）
 
-`verification.toml` に基づく検証（トランザクション、適合検査、マイグレーション、ルール紐づけテスト）の結果は、`--verification-report <FILE>` で JSON に保存できる（[verification_runtime.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/verification_runtime.py#L140-L162)）。設定仕様は [verification.toml 全仕様](https://github.com/watanko/cleanarch-gate/wiki/Verification-Manifest) を参照する。
+`verification.toml` に基づく検証（トランザクション、適合検査、マイグレーション、ルール紐づけテスト）の結果は、`--verification-report <FILE>` で JSON に保存できる（[verification_runtime.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/verification_runtime.py#L140-L162)）。設定仕様は [verification.toml 全仕様](https://github.com/watanko/cleanarch-spec/wiki/Verification-Manifest) を参照する。
 
 | フィールド | 内容 |
 | --- | --- |
@@ -92,7 +92,7 @@ Z3 の各証明単位について、証明義務ごとの `.smt2` スクリプ�
 
 ## テスト・変異テストレポート（`--test-report`）
 
-レイヤ別テストと変異テストの結果は `--test-report <FILE>` で保存される（[mutation.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/mutation.py#L70-L148)）。テスト構造は [レイヤ別のテストと再利用する契約](https://github.com/watanko/cleanarch-gate/wiki/Layered-Tests)、変異状態の分類は [変異テストと結果の解釈](https://github.com/watanko/cleanarch-gate/wiki/Mutation-Testing) を参照する。
+レイヤ別テストと変異テストの結果は `--test-report <FILE>` で保存される（[mutation.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/mutation.py#L70-L148)）。テスト構造は [レイヤ別のテストと再利用する契約](https://github.com/watanko/cleanarch-spec/wiki/Layered-Tests)、変異状態の分類は [変異テストと結果の解釈](https://github.com/watanko/cleanarch-spec/wiki/Mutation-Testing) を参照する。
 
 | フィールド | 出力条件 | 内容 |
 | --- | --- | --- |
@@ -102,13 +102,13 @@ Z3 の各証明単位について、証明義務ごとの `.smt2` スクリプ�
 | `mutations` | `--mutate` 指定かつベースライン全通過時 | 変異体ごとの解析結果配列 |
 | `mutation_status` | `--mutate` 指定かつベースライン失敗時 | 固定値 `baseline-failed`（変異解析は実行されない） |
 
-`tests` の各レイヤ構造は [test_runner.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/test_runner.py#L18-L25) の `TestResult` に一致する。`mutations` の各要素には `id`、`path`、`line`、`role`、`operator`、`function`、`mutant_sha256`、`edits` に加え、検出結果の `status`、`counterexample`、`other_layers`（他レイヤのテストで検出されたレイヤ名の配列）が含まれる。
+`tests` の各レイヤ構造は [test_runner.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/test_runner.py#L18-L25) の `TestResult` に一致する。`mutations` の各要素には `id`、`path`、`line`、`role`、`operator`、`function`、`mutant_sha256`、`edits` に加え、検出結果の `status`、`counterexample`、`other_layers`（他レイヤのテストで検出されたレイヤ名の配列）が含まれる。
 
 `mutations[].status` には、形式検証によって変異体が検出された `proof-detected`、所有レイヤのテストによって検出された `test-detected`、等価変異体と判定された `equivalent`、および未検出のまま生存した `survived` が記録される。所有レイヤ以外のテストで検出された場合は `other_layers` に該当レイヤ名が記録されるが、所有レイヤ自身のテストや検証では検出されていないため、`status` は `survived` のままとなる。
 
 ## 失敗段階とファイル生成の有無
 
-`cleanarch verify` はパイプラインの前段で失敗すると後段を打ち切る（[cli.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/bootstrap/cli.py#L327-L385)）。どの段階で止まったかによって、生成されるファイルが異なる。
+`cleanarch verify` はパイプラインの前段で失敗すると後段を打ち切る（[cli.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/bootstrap/cli.py#L327-L385)）。どの段階で止まったかによって、生成されるファイルが異なる。
 
 | 失敗した段階 | `--emit-models` | `--verification-report` | `--test-report` |
 | --- | --- | --- | --- |
@@ -134,7 +134,7 @@ Z3 の各証明単位について、証明義務ごとの `.smt2` スクリプ�
 
 ## GitHub Actions での配布単位
 
-`cleanarch init` が生成する `.github/workflows/quality.yml` では、Python バージョンごとのマトリクス実行で `--test-report quality-tests.json` を出力し、`actions/upload-artifact` で配布する構成になっている（[scaffold.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/scaffold.py#L131-L162)）。
+`cleanarch init` が生成する `.github/workflows/quality.yml` では、Python バージョンごとのマトリクス実行で `--test-report quality-tests.json` を出力し、`actions/upload-artifact` で配布する構成になっている（[scaffold.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/scaffold.py#L131-L162)）。
 
 ```yaml
 - run: uv run --locked cleanarch verify --require-models --require-proofs --require-tests --mutate --test-report quality-tests.json
@@ -145,4 +145,4 @@ Z3 の各証明単位について、証明義務ごとの `.smt2` スクリプ�
     path: quality-tests.json
 ```
 
-`if: always()` が指定されているため、テストや変異テストで失敗した場合でも `quality-tests.json` が生成されていれば、Python バージョン別のアーティファクト `quality-tests-<python-version>` として回収できる。ただし静的検査や形式検証の段階で失敗した場合は `quality-tests.json` 自体が未生成のまま終了する。導入手順と CI 全体像は [導入、利用と CI](https://github.com/watanko/cleanarch-gate/wiki/Quickstart) および [仕様ガイドの入口](https://github.com/watanko/cleanarch-gate/wiki/Home) を参照する。
+`if: always()` が指定されているため、テストや変異テストで失敗した場合でも `quality-tests.json` が生成されていれば、Python バージョン別のアーティファクト `quality-tests-<python-version>` として回収できる。ただし静的検査や形式検証の段階で失敗した場合は `quality-tests.json` 自体が未生成のまま終了する。導入手順と CI 全体像は [導入、利用と CI](https://github.com/watanko/cleanarch-spec/wiki/Quickstart) および [仕様ガイドの入口](https://github.com/watanko/cleanarch-spec/wiki/Home) を参照する。

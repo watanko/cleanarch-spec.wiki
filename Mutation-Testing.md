@@ -1,6 +1,6 @@
 # 変異テストと結果の解釈
 
-CleanArch Gate の変異テストは、プロジェクト内の Python ソースコードに AST ベースの小さな変更（変異）を加え、各レイヤのテストや形式検証がその変化を検出できるかを検査する。実行には `cleanarch mutate` または `cleanarch verify --mutate` を使う。CLI オプションの全体は [CLI-and-Configuration](https://github.com/watanko/cleanarch-gate/wiki/CLI-and-Configuration)、各レイヤのテスト構成は [Layered-Tests](https://github.com/watanko/cleanarch-gate/wiki/Layered-Tests) を参照する。
+CleanArch Spec の変異テストは、プロジェクト内の Python ソースコードに AST ベースの小さな変更（変異）を加え、各レイヤのテストや形式検証がその変化を検出できるかを検査する。実行には `cleanarch mutate` または `cleanarch verify --mutate` を使う。CLI オプションの全体は [CLI-and-Configuration](https://github.com/watanko/cleanarch-spec/wiki/CLI-and-Configuration)、各レイヤのテスト構成は [Layered-Tests](https://github.com/watanko/cleanarch-spec/wiki/Layered-Tests) を参照する。
 
 ## 実行方法と変異予算
 
@@ -15,7 +15,7 @@ uv run --locked cleanarch mutate --mutation-budget 300 --test-report mutations.j
 
 ## 変異の対象と生成順序
 
-変異の計画は [mutation.py (adapters)](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/adapters/mutation.py#L46-L86) の `plan_mutations` が担当する。対象と順序の規則は次の通りである。
+変異の計画は [mutation.py (adapters)](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/adapters/mutation.py#L46-L86) の `plan_mutations` が担当する。対象と順序の規則は次の通りである。
 
 - ファイルパスの昇順にスナップショットを走査する。
 - `.py` 以外のファイル、`__init__.py`、およびポリシー上でレイヤに属さないモジュールは除外する。
@@ -25,7 +25,7 @@ uv run --locked cleanarch mutate --mutation-budget 300 --test-report mutations.j
 
 ## AST 変異演算子の一覧
 
-通常の変異テストで適用される 11 種類の演算子を以下に示す。実装は [mutation.py (adapters)](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/adapters/mutation.py#L102-L248) にある。
+通常の変異テストで適用される 11 種類の演算子を以下に示す。実装は [mutation.py (adapters)](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/adapters/mutation.py#L102-L248) にある。
 
 | 演算子 | 対象レイヤ | 認識する構文と変異内容 |
 | --- | --- | --- |
@@ -43,17 +43,17 @@ uv run --locked cleanarch mutate --mutation-budget 300 --test-report mutations.j
 
 ## 独立実行と所有層・別層の判定
 
-実行制御は [mutation.py (infrastructure)](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/mutation.py#L149-L176) の `_exercise` が行う。
+実行制御は [mutation.py (infrastructure)](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/mutation.py#L149-L176) の `_exercise` が行う。
 
 各変異は、その都度作成する一時ディレクトリ（`cleanarch-mutant-`）にスナップショットを展開し、別プロセスで独立して実行する。最初に実行するのは、変異が属するレイヤ（所有層）のテストスイートである。所有層のテストが失敗すれば `test-detected` となり、その変異の検査は終了する。
 
-所有層のテストが通過し、`domain` 層の形式判定でも検出・同値証明ができなかった変異は `survived` となる。このとき CleanArch Gate は、所有層より外側のレイヤ（`LAYERS` 配列で後続の層）のテストスイートをそれぞれ独立した一時ディレクトリで追加実行する。外側の層で失敗が起きた場合、そのレイヤ名を `other_layers` に記録する。
+所有層のテストが通過し、`domain` 層の形式判定でも検出・同値証明ができなかった変異は `survived` となる。このとき CleanArch Spec は、所有層より外側のレイヤ（`LAYERS` 配列で後続の層）のテストスイートをそれぞれ独立した一時ディレクトリで追加実行する。外側の層で失敗が起きた場合、そのレイヤ名を `other_layers` に記録する。
 
 `other_layers` にレイヤ名が記録されても、その変異の状態は `survived` のままであり、コマンド全体は失敗する。これは「所有層自身のテストや仕様で欠陥を閉じ込められておらず、外側の結合テストに依存している」ことを示すためである。
 
 ## ドメイン層の証明判定と同値性の範囲
 
-所有層が `domain` でテストを通過した変異は、`SymbolicTriage`（[mutation.py (infrastructure)](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/mutation.py#L179-L339)）が形式検証による分類を試みる。対象言語の仕様は [Domain-Language](https://github.com/watanko/cleanarch-gate/wiki/Domain-Language)、[State-Machines](https://github.com/watanko/cleanarch-gate/wiki/State-Machines)、[Symbolic-Proofs](https://github.com/watanko/cleanarch-gate/wiki/Symbolic-Proofs) を参照する。
+所有層が `domain` でテストを通過した変異は、`SymbolicTriage`（[mutation.py (infrastructure)](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/mutation.py#L179-L339)）が形式検証による分類を試みる。対象言語の仕様は [Domain-Language](https://github.com/watanko/cleanarch-spec/wiki/Domain-Language)、[State-Machines](https://github.com/watanko/cleanarch-spec/wiki/State-Machines)、[Symbolic-Proofs](https://github.com/watanko/cleanarch-spec/wiki/Symbolic-Proofs) を参照する。
 
 ### 有限状態機械（`@machine`）のメソッド
 
@@ -129,4 +129,4 @@ src/app/domain/rules.py:42: domain comparison 9a1b2c3d4e5f6071: survived {'x': 1
 
 ## 専用のトランザクション変異
 
-SQLite を用いる原子的なトランザクション実装に対しては、上記の一般的な AST 変異とは別に、トランザクション分割と冪等性チェック無効化を検査する専用変異（[transaction_mutation.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/adapters/transaction_mutation.py#L1-L97)）が用意されている。設定方法と検査の詳細は [Transactions](https://github.com/watanko/cleanarch-gate/wiki/Transactions) を参照する。
+SQLite を用いる原子的なトランザクション実装に対しては、上記の一般的な AST 変異とは別に、トランザクション分割と冪等性チェック無効化を検査する専用変異（[transaction_mutation.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/adapters/transaction_mutation.py#L1-L97)）が用意されている。設定方法と検査の詳細は [Transactions](https://github.com/watanko/cleanarch-spec/wiki/Transactions) を参照する。

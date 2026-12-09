@@ -1,8 +1,8 @@
 # strict の Python 宣言と制約
 
-CleanArch Gate の strict 検査は、プロダクションコードの Python 構文を静的な宣言中心のスタイルに揃える。実装は [strict_python.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/adapters/strict_python.py) にある。
+CleanArch Spec の strict 検査は、プロダクションコードの Python 構文を静的な宣言中心のスタイルに揃える。実装は [strict_python.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/adapters/strict_python.py) にある。
 
-このページでは、ファイル構成、モジュール直下の文、クラス形式、Protocol、DTO、依存注入、公開シグネチャの型、組み込み名、代入とレシーバーの制約を整理する。ドメイン層の演算や再帰の規則は [Domain-Language](https://github.com/watanko/cleanarch-gate/wiki/Domain-Language)、層間の依存グラフと import 許可リストは [Architecture](https://github.com/watanko/cleanarch-gate/wiki/Architecture) を参照する。
+このページでは、ファイル構成、モジュール直下の文、クラス形式、Protocol、DTO、依存注入、公開シグネチャの型、組み込み名、代入とレシーバーの制約を整理する。ドメイン層の演算や再帰の規則は [Domain-Language](https://github.com/watanko/cleanarch-spec/wiki/Domain-Language)、層間の依存グラフと import 許可リストは [Architecture](https://github.com/watanko/cleanarch-spec/wiki/Architecture) を参照する。
 
 ## ファイルとモジュール直下の文
 
@@ -69,7 +69,7 @@ class CreateOrder:
 すべての関数とメソッドは引数・戻り値に型注釈を付け、モジュール直下またはクラス直下に定義する。ネストした関数定義や `lambda` は `CA115` になる。
 
 - **デコレータと特殊メソッド（`CA114`）**: 許可されるメソッドデコレータは `classmethod`、`property`、`staticmethod` のみ。特殊メソッドは `__init__`、`__post_init__`、`__call__`、`__enter__`、`__exit__`、`__aenter__`、`__aexit__` に限定される（内層では `__init__` も不可）。
-- **組み込み名の許可リスト（`CA113` / `CA110`）**: 組み込み関数や組み込み例外は役割ごとの許可リスト（[ROLE_BUILTINS](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/adapters/strict_python.py#L64-L75)）に制限される。`type` は型注釈内でのみ許可され、実行時に使うと `CA110` になる。
+- **組み込み名の許可リスト（`CA113` / `CA110`）**: 組み込み関数や組み込み例外は役割ごとの許可リスト（[ROLE_BUILTINS](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/adapters/strict_python.py#L64-L75)）に制限される。`type` は型注釈内でのみ許可され、実行時に使うと `CA110` になる。
 
 | 役割 | 許可される組み込み名の範囲 |
 | --- | --- |
@@ -119,8 +119,8 @@ def handle_create(use_case: CreateOrder, item_id: str) -> str:
 
 このページで扱う strict 検査は、Python の AST とトークンに対する静的宣言の制約に限定される。
 
-- ドメイン層の純粋関数、許可演算子、再帰禁止、`@machine` の規則: [Domain-Language](https://github.com/watanko/cleanarch-gate/wiki/Domain-Language)
-- 5層構造、依存方向、標準ライブラリ・サードパーティの import ポリシー: [Architecture](https://github.com/watanko/cleanarch-gate/wiki/Architecture)
-- 副作用やトランザクション境界の検査: [Transactions](https://github.com/watanko/cleanarch-gate/wiki/Transactions)
-- SQLite の DDL やマイグレーション互換性の検査: [Migrations](https://github.com/watanko/cleanarch-gate/wiki/Migrations)
-- すべての診断コード一覧: [Diagnostics](https://github.com/watanko/cleanarch-gate/wiki/Diagnostics)
+- ドメイン層の純粋関数、許可演算子、再帰禁止、`@machine` の規則: [Domain-Language](https://github.com/watanko/cleanarch-spec/wiki/Domain-Language)
+- 5層構造、依存方向、標準ライブラリ・サードパーティの import ポリシー: [Architecture](https://github.com/watanko/cleanarch-spec/wiki/Architecture)
+- 副作用やトランザクション境界の検査: [Transactions](https://github.com/watanko/cleanarch-spec/wiki/Transactions)
+- SQLite の DDL やマイグレーション互換性の検査: [Migrations](https://github.com/watanko/cleanarch-spec/wiki/Migrations)
+- すべての診断コード一覧: [Diagnostics](https://github.com/watanko/cleanarch-spec/wiki/Diagnostics)

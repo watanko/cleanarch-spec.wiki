@@ -1,12 +1,12 @@
 # 組み込み・import の許可リスト
 
-CleanArch Gate の `strict` プロファイルと `layered` テストプロファイルは、本番コードとテストコードで使用できる標準ライブラリ、外部パッケージ、組み込み名、純粋呼び出しを役割別に制限する。本ページでは、許可リストの完全な集合、公開シンボルと識別子の判定規則、設定オプションの仕様、違反時の読み解き方をまとめる。
+CleanArch Spec の `strict` プロファイルと `layered` テストプロファイルは、本番コードとテストコードで使用できる標準ライブラリ、外部パッケージ、組み込み名、純粋呼び出しを役割別に制限する。本ページでは、許可リストの完全な集合、公開シンボルと識別子の判定規則、設定オプションの仕様、違反時の読み解き方をまとめる。
 
-関連する仕様は [Strict-Python](https://github.com/watanko/cleanarch-gate/wiki/Strict-Python)、[Domain-Language](https://github.com/watanko/cleanarch-gate/wiki/Domain-Language)、[Layered-Tests](https://github.com/watanko/cleanarch-gate/wiki/Layered-Tests)、[CLI-and-Configuration](https://github.com/watanko/cleanarch-gate/wiki/CLI-and-Configuration)、[Diagnostics](https://github.com/watanko/cleanarch-gate/wiki/Diagnostics) を参照する。
+関連する仕様は [Strict-Python](https://github.com/watanko/cleanarch-spec/wiki/Strict-Python)、[Domain-Language](https://github.com/watanko/cleanarch-spec/wiki/Domain-Language)、[Layered-Tests](https://github.com/watanko/cleanarch-spec/wiki/Layered-Tests)、[CLI-and-Configuration](https://github.com/watanko/cleanarch-spec/wiki/CLI-and-Configuration)、[Diagnostics](https://github.com/watanko/cleanarch-spec/wiki/Diagnostics) を参照する。
 
 ## 本番コードの import 許可リスト
 
-`strict` プロファイルでは、[semgrep.yml](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/semgrep.yml) により `import module` と `from module import *` が禁止され、`from module import name` の明示形式のみが受理される。役割ごとの許可集合は [policy.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/domain/policy.py#L51-L133) に定義されている。
+`strict` プロファイルでは、[semgrep.yml](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/semgrep.yml) により `import module` と `from module import *` が禁止され、`from module import name` の明示形式のみが受理される。役割ごとの許可集合は [policy.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/domain/policy.py#L51-L133) に定義されている。
 
 ### 役割別の標準ライブラリ集合
 
@@ -42,23 +42,23 @@ CleanArch Gate の `strict` プロファイルと `layered` テストプロフ�
 
 ### ドメインのフレームワークマーカー
 
-`domain` 役割に限り、状態機械モデルと記号証明のマーカーを CleanArch Gate 自身から import できる。定義は [policy.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/domain/policy.py#L57-L74) にある。
+`domain` 役割に限り、状態機械モデルと記号証明のマーカーを CleanArch Spec 自身から import できる。定義は [policy.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/domain/policy.py#L57-L74) にある。
 
 | モジュール | 許可シンボル |
 | --- | --- |
-| `cleanarch_gate.domain.formal` | `cover`, `initial`, `invariant`, `leads_to`, `machine`, `predicate`, `progress`, `terminal`, `transition` |
-| `cleanarch_gate.domain.proof` | `contract`, `decision_table`, `equivalent`, `fold_contract`, `law` |
+| `cleanarch_spec.domain.formal` | `cover`, `initial`, `invariant`, `leads_to`, `machine`, `predicate`, `progress`, `terminal`, `transition` |
+| `cleanarch_spec.domain.proof` | `contract`, `decision_table`, `equivalent`, `fold_contract`, `law` |
 
-これら以外のシンボルや、`domain` 以外の役割からの import は許可されない。各マーカーの使い方は [State-Machines](https://github.com/watanko/cleanarch-gate/wiki/State-Machines) と [Symbolic-Proofs](https://github.com/watanko/cleanarch-gate/wiki/Symbolic-Proofs) を参照する。
+これら以外のシンボルや、`domain` 以外の役割からの import は許可されない。各マーカーの使い方は [State-Machines](https://github.com/watanko/cleanarch-spec/wiki/State-Machines) と [Symbolic-Proofs](https://github.com/watanko/cleanarch-spec/wiki/Symbolic-Proofs) を参照する。
 
 ### infrastructure の公開シンボル規則と INFRASTRUCTURE_STDLIB_ROOTS
 
-`infrastructure` 役割では、境界共通の標準ライブラリに加えて、`Policy.permits_external_symbol`（[policy.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/domain/policy.py#L228-L249)）の公開シンボル規則を満たす外部モジュールと標準ライブラリを import できる。
+`infrastructure` 役割では、境界共通の標準ライブラリに加えて、`Policy.permits_external_symbol`（[policy.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/domain/policy.py#L228-L249)）の公開シンボル規則を満たす外部モジュールと標準ライブラリを import できる。
 
 1. モジュールパスの各ドット区切り要素とシンボル名のすべてが `_` で始まらないこと（非公開名の禁止）。
 2. 対象が標準ライブラリである場合、ルートモジュール名が `INFRASTRUCTURE_STDLIB_ROOTS` に含まれること。サードパーティライブラリの場合は公開名であれば許可される。
 
-`INFRASTRUCTURE_STDLIB_ROOTS` の全 42 モジュールは次の通りである（[policy.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/domain/policy.py#L134-L179)）。
+`INFRASTRUCTURE_STDLIB_ROOTS` の全 42 モジュールは次の通りである（[policy.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/domain/policy.py#L134-L179)）。
 
 ```text
 asyncio, bz2, concurrent, contextlib, csv, datetime, email, fcntl,
@@ -73,7 +73,7 @@ uuid, xml, zipfile
 
 ### 非 strict モードの標準ライブラリと allow-external
 
-`strict` を使わない標準プロファイルでは、`domain` と `application` に対して `CORE_STDLIB`（全 25 モジュール）と設定項目 `allow-external` が適用される（[policy.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/domain/policy.py#L180-L208)、[policy.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/domain/policy.py#L256-L263)）。
+`strict` を使わない標準プロファイルでは、`domain` と `application` に対して `CORE_STDLIB`（全 25 モジュール）と設定項目 `allow-external` が適用される（[policy.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/domain/policy.py#L180-L208)、[policy.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/domain/policy.py#L256-L263)）。
 
 ```text
 __future__, abc, bisect, calendar, collections, copy, dataclasses,
@@ -82,15 +82,15 @@ itertools, math, numbers, operator, re, statistics, string, types,
 typing, unicodedata, uuid
 ```
 
-`pyproject.toml` の `[tool.cleanarch-gate.allow-external]` で `domain` または `application` にルートパッケージ名を追加すると、標準プロファイルでその外部パッケージが許可される。`application` には `domain` 向けの許可も引き継がれる。`strict` プロファイルではシンボル単位の `permits_external_symbol` が優先されるため、`allow-external` でコア層に外部依存を追加することはできない。
+`pyproject.toml` の `[tool.cleanarch.allow-external]` で `domain` または `application` にルートパッケージ名を追加すると、標準プロファイルでその外部パッケージが許可される。`application` には `domain` 向けの許可も引き継がれる。`strict` プロファイルではシンボル単位の `permits_external_symbol` が優先されるため、`allow-external` でコア層に外部依存を追加することはできない。
 
 ## 組み込み名とドメインの純粋呼び出し
 
-`strict` プロファイルでは、本番コードで参照できる組み込み名が役割別に固定されている（[strict_python.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/adapters/strict_python.py#L27-L85)）。
+`strict` プロファイルでは、本番コードで参照できる組み込み名が役割別に固定されている（[strict_python.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/adapters/strict_python.py#L27-L85)）。
 
 ### ドメインの PURE_CALLS と PURE_METHODS
 
-`domain` の式と関数本体で呼び出せる組み込み関数とメソッドは [domain_dsl.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/adapters/domain_dsl.py#L6-L28) に定義されている。
+`domain` の式と関数本体で呼び出せる組み込み関数とメソッドは [domain_dsl.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/adapters/domain_dsl.py#L6-L28) に定義されている。
 
 | 集合名 | 全要素 |
 | --- | --- |
@@ -126,7 +126,7 @@ reversed, round, set, sorted, str, sum, tuple, zip
 
 ## テストコードの許可リストと test-allow-external
 
-`test-profile = "layered"` では、テストスイートごとに許可される import と組み込み名が [test_policy.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/adapters/test_policy.py#L22-L114) で定義されている。
+`test-profile = "layered"` では、テストスイートごとに許可される import と組み込み名が [test_policy.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/adapters/test_policy.py#L22-L114) で定義されている。
 
 ### 全スイート共通と外側スイートの import
 
@@ -171,7 +171,7 @@ super, tuple, zip
 
 ### test-allow-external の設定規則
 
-外側テスト層（`adapters`、`infrastructure`、`bootstrap`）でサードパーティライブラリのシンボルを使う場合、`pyproject.toml` に `test-allow-external` を指定する。検証ロジックは [project.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/project.py#L112-L154) にある。
+外側テスト層（`adapters`、`infrastructure`、`bootstrap`）でサードパーティライブラリのシンボルを使う場合、`pyproject.toml` に `test-allow-external` を指定する。検証ロジックは [project.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/project.py#L112-L154) にある。
 
 - 前提条件: `profile = "strict"` かつ `test-profile = "layered"` であること。
 - 指定できるキー: `adapters`、`infrastructure`、`bootstrap` のみ（`domain`、`application`、`contracts`、`verification` は指定不可）。
@@ -179,14 +179,14 @@ super, tuple, zip
 - 識別子と公開名の条件:
   - `module` の各ドット区切り要素と `Symbol` がすべて有効な Python 識別子であること。
   - どの要素も `_` で始まらないこと（非公開名は不可）。
-  - `module` のルート名が対象パッケージ名、`tests`、`cleanarch_gate`、Python 標準ライブラリ（`sys.stdlib_module_names`）のいずれとも一致しないこと。
+  - `module` のルート名が対象パッケージ名、`tests`、`cleanarch_spec`、Python 標準ライブラリ（`sys.stdlib_module_names`）のいずれとも一致しないこと。
 
 ```toml
-[tool.cleanarch-gate]
+[tool.cleanarch]
 profile = "strict"
 test-profile = "layered"
 
-[tool.cleanarch-gate.test-allow-external]
+[tool.cleanarch.test-allow-external]
 adapters = ["httpx:Client"]
 infrastructure = ["sqlalchemy:create_engine"]
 bootstrap = ["httpx:Client"]
@@ -210,10 +210,10 @@ bootstrap = ["httpx:Client"]
 - `CA116`: `strict` プロファイルで許可されていない外部シンボルや標準ライブラリを import した場合に発生する。たとえば `domain` で `from typing import TYPE_CHECKING` や `from pathlib import Path` を書いた場合、対象ファイルがどの役割に属するかを確認し、その役割の許可リスト（`STRICT_DOMAIN_IMPORTS`、`STRICT_APPLICATION_IMPORTS`、または `infrastructure` の公開シンボル規則）に収まる形へ責務を移動する。
 - `CA120`: `strict` プロファイルで役割に許可されていない組み込み名（`ROLE_BUILTINS` 外）や、ドメインの純粋呼び出し（`PURE_CALLS` / `PURE_METHODS`）に反する呼び出しを行った場合に発生する。たとえば `domain` で `print(...)` や `list(...)` を呼ぶと違反になる。副作用は `adapters` や `infrastructure` に分離し、ドメイン内は `tuple` や `PURE_CALLS` の範囲で記述する。
 
-診断コードの完全な一覧は [Diagnostics](https://github.com/watanko/cleanarch-gate/wiki/Diagnostics) を参照する。
+診断コードの完全な一覧は [Diagnostics](https://github.com/watanko/cleanarch-spec/wiki/Diagnostics) を参照する。
 
 ## 適用範囲
 
-本ページの許可リストは CleanArch Gate v0.8.0（コミット `784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8`）の静的検査に適用される。本番コードの役割判定とレイヤ依存グラフの全体像は [Architecture](https://github.com/watanko/cleanarch-gate/wiki/Architecture) を参照し、テスト構成と契約テストの規約は [Layered-Tests](https://github.com/watanko/cleanarch-gate/wiki/Layered-Tests) を参照する。
+本ページの許可リストは CleanArch Spec v0.9.0（コミット `3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f`）の静的検査に適用される。本番コードの役割判定とレイヤ依存グラフの全体像は [Architecture](https://github.com/watanko/cleanarch-spec/wiki/Architecture) を参照し、テスト構成と契約テストの規約は [Layered-Tests](https://github.com/watanko/cleanarch-spec/wiki/Layered-Tests) を参照する。
 
-[Home](https://github.com/watanko/cleanarch-gate/wiki/Home) に戻る。
+[Home](https://github.com/watanko/cleanarch-spec/wiki/Home) に戻る。

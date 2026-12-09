@@ -1,12 +1,12 @@
 # 副作用とトランザクションの検証
 
-CleanArch Gate のトランザクション検証は、複数のテーブル更新を伴うユースケースが実 SQLite 上で原子性と冪等性を満たすことを検査する。`verification.toml` に宣言した副作用境界と実装を結び付け、故障注入・並行実行・変異テストによって不整合を検出する。
+CleanArch Spec のトランザクション検証は、複数のテーブル更新を伴うユースケースが実 SQLite 上で原子性と冪等性を満たすことを検査する。`verification.toml` に宣言した副作用境界と実装を結び付け、故障注入・並行実行・変異テストによって不整合を検出する。
 
-マニフェスト全体の記法は [Verification-Manifest](https://github.com/watanko/cleanarch-gate/wiki/Verification-Manifest)、マイグレーションの適用規則は [Migrations](https://github.com/watanko/cleanarch-gate/wiki/Migrations) を参照する。
+マニフェスト全体の記法は [Verification-Manifest](https://github.com/watanko/cleanarch-spec/wiki/Verification-Manifest)、マイグレーションの適用規則は [Migrations](https://github.com/watanko/cleanarch-spec/wiki/Migrations) を参照する。
 
 ## 副作用境界の宣言と対象
 
-トランザクション検証を使うには、`verification.toml` でポートの種別、ユースケースの副作用モード、および検証対象の SQLite 実装を対応付ける。ひな形の構成は [scaffold_verification.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/scaffold_verification.py#L49-L82) に定義されている。
+トランザクション検証を使うには、`verification.toml` でポートの種別、ユースケースの副作用モード、および検証対象の SQLite 実装を対応付ける。ひな形の構成は [scaffold_verification.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/scaffold_verification.py#L49-L82) に定義されている。
 
 ```toml
 [ports]
@@ -35,7 +35,7 @@ tables = ["tasks", "task_outbox"]
 
 ## fixture のシグネチャと実装追跡
 
-検証ワーカーは [verification_worker.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/verification_worker.py#L1-L100) の `_atomic` 関数から `invoke` で指定された fixture を呼び出す。fixture は次の 4 引数を受け取り、処理結果の文字列（例: 作成されたタイトル）を返す必要がある。
+検証ワーカーは [verification_worker.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/verification_worker.py#L1-L100) の `_atomic` 関数から `invoke` で指定された fixture を呼び出す。fixture は次の 4 引数を受け取り、処理結果の文字列（例: 作成されたタイトル）を返す必要がある。
 
 ```python
 def create(
@@ -86,7 +86,7 @@ def create(
 
 ## SQLite 実装と outbox の範囲
 
-[scaffold_verification.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/scaffold_verification.py#L240-L273) の `SQLiteAtomicTasks.commit_task` は、`isolation_level=None` で接続し、`PRAGMA foreign_keys = ON` と `BEGIN IMMEDIATE` のもとで次の手順を実行する。
+[scaffold_verification.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/scaffold_verification.py#L240-L273) の `SQLiteAtomicTasks.commit_task` は、`isolation_level=None` で接続し、`PRAGMA foreign_keys = ON` と `BEGIN IMMEDIATE` のもとで次の手順を実行する。
 
 1. `tasks` テーブルから `(tenant_id, request_id)` で既存レコードを検索する
 2. 既存レコードがあればタイトルを比較し、不一致なら `ValueError` を送出、一致ならコミットして既存タイトルを返す
@@ -98,7 +98,7 @@ def create(
 
 ## 専用変異テスト（`--mutate`）
 
-`--mutate` を指定して検証を実行すると、通常の `transaction` フェーズが `passed` になった対象に対してのみ、2 種類の専用変異が自動生成・実行される。変異の生成ロジックは [transaction_mutation.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/adapters/transaction_mutation.py#L1-L97)、実行と判定は [verification_runtime.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/verification_runtime.py#L20-L79) にある。
+`--mutate` を指定して検証を実行すると、通常の `transaction` フェーズが `passed` になった対象に対してのみ、2 種類の専用変異が自動生成・実行される。変異の生成ロジックは [transaction_mutation.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/adapters/transaction_mutation.py#L1-L97)、実行と判定は [verification_runtime.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/verification_runtime.py#L20-L79) にある。
 
 | 変異オペレータ | ソースへの書き換え内容 | 検証する性質 |
 | --- | --- | --- |
@@ -116,11 +116,11 @@ def create(
 - `execute(...)` の第 1 引数に文字列リテラルの `SELECT ` クエリがあり、` WHERE ` とプレースホルダ `?` を含むこと
 - `split-transaction` と `disable-idempotency-lookup` のそれぞれが、曖昧さなく 1 つの変異箇所に解決されること
 
-変異テスト全体の位置付けは [Mutation-Testing](https://github.com/watanko/cleanarch-gate/wiki/Mutation-Testing) を参照する。
+変異テスト全体の位置付けは [Mutation-Testing](https://github.com/watanko/cleanarch-spec/wiki/Mutation-Testing) を参照する。
 
 ## 出力と失敗の読み方
 
-[verification_runtime.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/verification_runtime.py#L118-L127) は各フェーズの結果を標準出力へ出力する。失敗やエラーが発生した場合は診断コード `CA181` と詳細メッセージが続く。
+[verification_runtime.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/verification_runtime.py#L118-L127) は各フェーズの結果を標準出力へ出力する。失敗やエラーが発生した場合は診断コード `CA181` と詳細メッセージが続く。
 
 ```text
 transaction app.application.create_task.CreateTask.execute: passed
@@ -145,4 +145,4 @@ CA181 between_writes: expected 0 row(s) in each table, saw [1, 0].
 | `Reusing a request key with a different payload must return a conflict.` | 既存キーに対するペイロード不一致時に `ValueError` を送出していない |
 | `Use an explicit between_writes checkpoint, connection commit and parameterized idempotency SELECT in the atomic implementation.` | `--mutate` 実行時に AST から 2 種類の変異箇所を特定できなかった |
 
-レポート出力オプションを指定した場合、JSON レポートの `phases` に各フェーズの `status`、`outcome`、`mutant_sha256` などが記録される。診断コードの一覧は [Diagnostics](https://github.com/watanko/cleanarch-gate/wiki/Diagnostics)、コマンドオプションの詳細は [CLI-and-Configuration](https://github.com/watanko/cleanarch-gate/wiki/CLI-and-Configuration) を参照する。
+レポート出力オプションを指定した場合、JSON レポートの `phases` に各フェーズの `status`、`outcome`、`mutant_sha256` などが記録される。診断コードの一覧は [Diagnostics](https://github.com/watanko/cleanarch-spec/wiki/Diagnostics)、コマンドオプションの詳細は [CLI-and-Configuration](https://github.com/watanko/cleanarch-spec/wiki/CLI-and-Configuration) を参照する。

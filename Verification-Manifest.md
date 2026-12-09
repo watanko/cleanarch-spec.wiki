@@ -1,8 +1,8 @@
 # verification.toml 全仕様
 
-`verification.toml` は、CleanArch Gate v0.8.0 がポートの副作用、ユースケースの書き込み予算、トランザクション契約、Alloy 適合検査、SQLite マイグレーション互換性、および検証ルールの網羅性を一括で検査するためのマニフェストである。プロジェクトルートに通常の UTF-8 ファイル（シンボリックリンク不可、上限 256,000 バイト）として配置する。
+`verification.toml` は、CleanArch Spec v0.9.0 がポートの副作用、ユースケースの書き込み予算、トランザクション契約、Alloy 適合検査、SQLite マイグレーション互換性、および検証ルールの網羅性を一括で検査するためのマニフェストである。プロジェクトルートに通常の UTF-8 ファイル（シンボリックリンク不可、上限 256,000 バイト）として配置する。
 
-定義と読み込みは [verification.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/domain/verification.py) と [verification_plan.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/verification_plan.py)、静的検査は [verification.py (adapters)](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/adapters/verification.py)、実行時検証は [verification_runtime.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/verification_runtime.py) に実装されている。CLI の起動オプションや設定全体は [CLI と設定のリファレンス](https://github.com/watanko/cleanarch-gate/wiki/CLI-and-Configuration) を参照する。
+定義と読み込みは [verification.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/domain/verification.py) と [verification_plan.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/verification_plan.py)、静的検査は [verification.py (adapters)](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/adapters/verification.py)、実行時検証は [verification_runtime.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/verification_runtime.py) に実装されている。CLI の起動オプションや設定全体は [CLI と設定のリファレンス](https://github.com/watanko/cleanarch-spec/wiki/CLI-and-Configuration) を参照する。
 
 ---
 
@@ -59,7 +59,7 @@
 
 ## `[[transactions]]`：トランザクション契約
 
-`[[operations]]` で `mode = "transactional"` とした操作は、すべて `[[transactions]]` に 1 対 1 で登録する。詳細は [副作用とトランザクションの検証](https://github.com/watanko/cleanarch-gate/wiki/Transactions) を参照する。
+`[[operations]]` で `mode = "transactional"` とした操作は、すべて `[[transactions]]` に 1 対 1 で登録する。詳細は [副作用とトランザクションの検証](https://github.com/watanko/cleanarch-spec/wiki/Transactions) を参照する。
 
 | キー | 型・形式 | 条件 |
 | :--- | :--- | :--- |
@@ -72,7 +72,7 @@
 
 ## `[[conformance]]` と `[[conformance.cases]]`：Alloy 適合検査
 
-Alloy モデルの反例・証人（witness）を使って実装の認可や状態更新を検証する設定である。モデル記述と実行の詳細は [Alloy と実装の適合検査](https://github.com/watanko/cleanarch-gate/wiki/Alloy-and-Conformance) を参照する。
+Alloy モデルの反例・証人（witness）を使って実装の認可や状態更新を検証する設定である。モデル記述と実行の詳細は [Alloy と実装の適合検査](https://github.com/watanko/cleanarch-spec/wiki/Alloy-and-Conformance) を参照する。
 
 ### `[[conformance]]` のキー
 
@@ -101,7 +101,7 @@ Alloy モデルの反例・証人（witness）を使って実装の認可や状�
 
 ## `[migration]`：SQLite マイグレーション互換性
 
-旧スキーマから現行スキーマへの移行と、旧版・現行版それぞれの読み書き互換性を検証する。詳細は [SQLite マイグレーションと旧版互換](https://github.com/watanko/cleanarch-gate/wiki/Migrations) を参照する。
+旧スキーマから現行スキーマへの移行と、旧版・現行版それぞれの読み書き互換性を検証する。詳細は [SQLite マイグレーションと旧版互換](https://github.com/watanko/cleanarch-spec/wiki/Migrations) を参照する。
 
 | キー | 型・形式 | 条件 |
 | :--- | :--- | :--- |
@@ -131,12 +131,12 @@ Alloy モデルの反例・証人（witness）を使って実装の認可や状�
 
 | `evidence` | `reference` の形式 | 静的検査の成立条件 | 関連ページ |
 | :--- | :--- | :--- | :--- |
-| `test` | 完全修飾名 | `target` の属するレイヤの `tests.<layer>.*` 配下にある `test_*.py` 内の `test_` 始まり関数またはメソッド | [レイヤ別のテストと再利用する契約](https://github.com/watanko/cleanarch-gate/wiki/Layered-Tests) |
-| `proof` | 公開 ASCII 識別子 | Z3 証明対象のうち `target` と名前が一致し、証明ファミリ（`contract`、`equivalent`、`law`、`decision_table`、`fold_contract` 等）が `reference` と一致 | [Z3 の関数・決定表・畳み込み検証](https://github.com/watanko/cleanarch-gate/wiki/Symbolic-Proofs) |
-| `model` | 完全修飾名 | 有限状態機械のクラス名と一致し、`target` が `<reference>.<predicate>` かつ述語種別が `invariant` / `terminal` / `progress` / `leads_to` / `cover` のいずれか | [有限状態機械と TLC](https://github.com/watanko/cleanarch-gate/wiki/State-Machines) |
-| `transaction` | `atomic` 固定 | `target` が `[[transactions]]` に登録されていること | [副作用とトランザクションの検証](https://github.com/watanko/cleanarch-gate/wiki/Transactions) |
-| `conformance` | `alloy` 固定 | `target` が `[[conformance]]` に登録されていること | [Alloy と実装の適合検査](https://github.com/watanko/cleanarch-gate/wiki/Alloy-and-Conformance) |
-| `migration` | `sqlite` 固定 | `target` が `[[operations]]` に登録されていること | [SQLite マイグレーションと旧版互換](https://github.com/watanko/cleanarch-gate/wiki/Migrations) |
+| `test` | 完全修飾名 | `target` の属するレイヤの `tests.<layer>.*` 配下にある `test_*.py` 内の `test_` 始まり関数またはメソッド | [レイヤ別のテストと再利用する契約](https://github.com/watanko/cleanarch-spec/wiki/Layered-Tests) |
+| `proof` | 公開 ASCII 識別子 | Z3 証明対象のうち `target` と名前が一致し、証明ファミリ（`contract`、`equivalent`、`law`、`decision_table`、`fold_contract` 等）が `reference` と一致 | [Z3 の関数・決定表・畳み込み検証](https://github.com/watanko/cleanarch-spec/wiki/Symbolic-Proofs) |
+| `model` | 完全修飾名 | 有限状態機械のクラス名と一致し、`target` が `<reference>.<predicate>` かつ述語種別が `invariant` / `terminal` / `progress` / `leads_to` / `cover` のいずれか | [有限状態機械と TLC](https://github.com/watanko/cleanarch-spec/wiki/State-Machines) |
+| `transaction` | `atomic` 固定 | `target` が `[[transactions]]` に登録されていること | [副作用とトランザクションの検証](https://github.com/watanko/cleanarch-spec/wiki/Transactions) |
+| `conformance` | `alloy` 固定 | `target` が `[[conformance]]` に登録されていること | [Alloy と実装の適合検査](https://github.com/watanko/cleanarch-spec/wiki/Alloy-and-Conformance) |
+| `migration` | `sqlite` 固定 | `target` が `[[operations]]` に登録されていること | [SQLite マイグレーションと旧版互換](https://github.com/watanko/cleanarch-spec/wiki/Migrations) |
 
 ---
 
@@ -152,7 +152,7 @@ Alloy モデルの反例・証人（witness）を使って実装の認可や状�
 
 ## 記述例
 
-スキャフォールド（[scaffold_verification.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/scaffold_verification.py#L45-L185)）が生成する最小構成の抜粋を示す。
+スキャフォールド（[scaffold_verification.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/scaffold_verification.py#L45-L185)）が生成する最小構成の抜粋を示す。
 
 ```toml
 version = 1
@@ -242,17 +242,17 @@ reference = "atomic"
 
 ### `CA180` と `CA181` の読み方
 
-診断コードの一覧は [診断コードの完全な索引](https://github.com/watanko/cleanarch-gate/wiki/Diagnostics) にある。`verification.toml` に関連する 2 つのコードは発生段階が異なる。
+診断コードの一覧は [診断コードの完全な索引](https://github.com/watanko/cleanarch-spec/wiki/Diagnostics) にある。`verification.toml` に関連する 2 つのコードは発生段階が異なる。
 
 - **`CA180`（静的計画・契約違反）**: `verification.toml` とソースコード・テスト・モデル・証明の整合性チェックで失敗したときに報告される。たとえば `app.application.add_task.AddTask.execute violates its single-write write budget.` が出た場合、`single-write` と宣言した操作内で `write` ポートを 0 回または 2 回以上呼んでいるか、`atomic` ポートを呼んでいる。対象メソッドのポート呼び出し回数か `[[operations]].mode` を見直す。
-- **`CA181`（実行時検証失敗）**: 各検証フェーズが `passed` 以外で終了したときに標準出力へ `CA181 <message または outcome>` として出力される。たとえば `transaction-mutation` フェーズで `CA181` が出た場合、トランザクション実装へ注入した変異（mutant）を `invoke` フィクスチャが検出できなかったことを意味する。フィクスチャの検証条件とロールバック観測を強化する。変異テストの解釈は [変異テストと結果の解釈](https://github.com/watanko/cleanarch-gate/wiki/Mutation-Testing) を参照する。
+- **`CA181`（実行時検証失敗）**: 各検証フェーズが `passed` 以外で終了したときに標準出力へ `CA181 <message または outcome>` として出力される。たとえば `transaction-mutation` フェーズで `CA181` が出た場合、トランザクション実装へ注入した変異（mutant）を `invoke` フィクスチャが検出できなかったことを意味する。フィクスチャの検証条件とロールバック観測を強化する。変異テストの解釈は [変異テストと結果の解釈](https://github.com/watanko/cleanarch-spec/wiki/Mutation-Testing) を参照する。
 
 ---
 
 ## 関連ページ
 
-- [仕様ガイドの入口](https://github.com/watanko/cleanarch-gate/wiki/Home)
-- [副作用とトランザクションの検証](https://github.com/watanko/cleanarch-gate/wiki/Transactions)
-- [Alloy と実装の適合検査](https://github.com/watanko/cleanarch-gate/wiki/Alloy-and-Conformance)
-- [SQLite マイグレーションと旧版互換](https://github.com/watanko/cleanarch-gate/wiki/Migrations)
-- [診断コードの完全な索引](https://github.com/watanko/cleanarch-gate/wiki/Diagnostics)
+- [仕様ガイドの入口](https://github.com/watanko/cleanarch-spec/wiki/Home)
+- [副作用とトランザクションの検証](https://github.com/watanko/cleanarch-spec/wiki/Transactions)
+- [Alloy と実装の適合検査](https://github.com/watanko/cleanarch-spec/wiki/Alloy-and-Conformance)
+- [SQLite マイグレーションと旧版互換](https://github.com/watanko/cleanarch-spec/wiki/Migrations)
+- [診断コードの完全な索引](https://github.com/watanko/cleanarch-spec/wiki/Diagnostics)

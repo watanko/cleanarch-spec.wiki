@@ -1,12 +1,12 @@
 # 有限状態機械と TLC
 
-CleanArch Gate は、`domain` 層の frozen・slots・キーワード専用 dataclass に `@machine` を付けることで、実行時の Python メソッドそのものから有限状態機械を抽出し、TLC で形式検証する。TLA+ の仕様を別途手で同期する必要はない。
+CleanArch Spec は、`domain` 層の frozen・slots・キーワード専用 dataclass に `@machine` を付けることで、実行時の Python メソッドそのものから有限状態機械を抽出し、TLC で形式検証する。TLA+ の仕様を別途手で同期する必要はない。
 
 このページでは、全9種のマーカーとオプション、型と範囲の制約、状態機械の文法、TLC の検査内容とアーティファクト、Python 再生、および推論範囲を解説する。
 
 ## マーカーとオプション
 
-マーカーは [`domain/formal.py`](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/domain/formal.py) で定義されている。`@machine` は `@final` の下、`@dataclass` の上に配置する。
+マーカーは [`domain/formal.py`](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/domain/formal.py) で定義されている。`@machine` は `@final` の下、`@dataclass` の上に配置する。
 
 | マーカー | オプション | 役割 |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import final
 
-from cleanarch_gate.domain.formal import (
+from cleanarch_spec.domain.formal import (
     cover,
     initial,
     invariant,
@@ -88,7 +88,7 @@ class TaskMachine:
 
 ## 型・範囲・評価予算
 
-状態機械の抽出ルールは [`adapters/formal_python.py`](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/adapters/formal_python.py#L190-L282) で検証される。
+状態機械の抽出ルールは [`adapters/formal_python.py`](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/adapters/formal_python.py#L190-L282) で検証される。
 
 - **許可される型**: 状態フィールドとイベント引数は `bool`、`StrEnum`、上下限を宣言した `int` のみを受け付ける。自由な文字列や業務データは状態機械の外側のレコードに分離する。
 - **整数範囲の厳密一致と端点の制限**: `@machine(bounds=...)` はクラス内のすべての `int` フィールドと過不足なく一致させる必要がある。`@transition(bounds=...)` も同様に、その遷移の `int` 引数と過不足なく一致させる。宣言する個別の整数端点は `-1000000` から `1000000`（両端を含む、`INTEGER_LIMIT = 1000000`）の範囲に収める必要がある。
@@ -108,7 +108,7 @@ class TaskMachine:
 | 遷移メソッド本体 | 任意個の `if 条件: raise ValueError("リテラル")` に続き、全フィールドをキーワード指定した `return 自クラス(...)` | `else`/`elif` 付きガード、変数メッセージの `ValueError`、位置引数での生成 |
 | 初期化・述語本体 | docstring を除き単一の `return` 文のみ（`@initial` は `self` 参照不可） | 途中の代入文や `if` 文 |
 
-イベント引数名には、列挙型名、クラス名、`ValueError` と重複する名前を使えない。式として使える部分言語の詳細は [Domain-Language](https://github.com/watanko/cleanarch-gate/wiki/Domain-Language) を参照する。
+イベント引数名には、列挙型名、クラス名、`ValueError` と重複する名前を使えない。式として使える部分言語の詳細は [Domain-Language](https://github.com/watanko/cleanarch-spec/wiki/Domain-Language) を参照する。
 
 ## フェアネス・終端・常駐
 
@@ -124,14 +124,14 @@ class TaskMachine:
 
 ## 実行時検査
 
-[`domain/formal.py`](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/domain/formal.py#L56-L126) の `@machine` デコレーターは、クラスの `__init__` と `@initial` / `@transition` メソッドをラップし、実行時にも境界を守る。
+[`domain/formal.py`](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/domain/formal.py#L56-L126) の `@machine` デコレーターは、クラスの `__init__` と `@initial` / `@transition` メソッドをラップし、実行時にも境界を守る。
 
 - **構築の閉鎖**: `ContextVar` により、`__init__` はそのクラスの `@initial` または `@transition` の実行中しか呼び出せない。外部から直接コンストラクターを呼ぶと `TypeError` になる（直接呼び出しは静的検査でも検出される）。
 - **厳密な型と範囲の検査**: フィールド値およびイベント引数について、`type(value) is expected` の厳密な型一致と `bounds` の上下限を検査する。違反すると `ValueError` を送出する。
 
 ## TLC による検査・アーティファクト・診断
 
-`cleanarch verify` または `cleanarch model` を実行すると、[`application/tla.py`](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/application/tla.py) が TLA+ モデルを生成し、[`infrastructure/tlc.py`](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/tlc.py) が同梱の TLC v1.7.4 を起動する。
+`cleanarch verify` または `cleanarch model` を実行すると、[`application/tla.py`](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/application/tla.py) が TLA+ モデルを生成し、[`infrastructure/tlc.py`](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/tlc.py) が同梱の TLC v1.7.4 を起動する。
 
 Java 11 以上が必要であり、実行ファイルは `CLEANARCH_JAVA`、`JAVA_HOME`、`PATH` の順に解決される。同梱の `tla2tools.jar` は起動前に SHA-256 を照合し、TLC プロセスのタイムアウトは 120 秒である。モデルだけを再検証し、生成物を出力するには次を実行する。
 
@@ -139,7 +139,7 @@ Java 11 以上が必要であり、実行ファイルは `CLEANARCH_JAVA`、`JAV
 uv run --locked cleanarch model --emit formal-results
 ```
 
-`cleanarch verify --emit-models DIR` でも同様に既存の親ディレクトリ配下へ新規ディレクトリを作成して出力できる。CLI オプションの詳細は [CLI-and-Configuration](https://github.com/watanko/cleanarch-gate/wiki/CLI-and-Configuration) を参照する。
+`cleanarch verify --emit-models DIR` でも同様に既存の親ディレクトリ配下へ新規ディレクトリを作成して出力できる。CLI オプションの詳細は [CLI-and-Configuration](https://github.com/watanko/cleanarch-spec/wiki/CLI-and-Configuration) を参照する。
 
 ### TLC が自動検証する組み込み不変条件と性質
 
@@ -167,7 +167,7 @@ TLC の走査完了後、Python 側でも到達可能状態を探索し、TLC �
 
 ### 診断コードと反例の読み方
 
-状態機械検証に関連する診断コードは次の4つである。全一覧は [Diagnostics](https://github.com/watanko/cleanarch-gate/wiki/Diagnostics) にある。
+状態機械検証に関連する診断コードは次の4つである。全一覧は [Diagnostics](https://github.com/watanko/cleanarch-spec/wiki/Diagnostics) にある。
 
 | コード | 原因 | 対処の目安 |
 | --- | --- | --- |
@@ -180,7 +180,7 @@ TLC の走査完了後、Python 側でも到達可能状態を探索し、TLC �
 
 ## Python 再生
 
-[`infrastructure/machine_replay.py`](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/machine_replay.py) は、抽出したモデル仕様を実際の Python クラスに対して再生する。
+[`infrastructure/machine_replay.py`](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/machine_replay.py) は、抽出したモデル仕様を実際の Python クラスに対して再生する。
 
 初期状態から到達可能なすべての状態とイベント引数の組み合わせについて、実際のメソッドを呼び出し、以下を検証する。
 
@@ -193,13 +193,13 @@ TLC の走査完了後、Python 側でも到達可能状態を探索し、TLC �
 ## 静的・実行時の差と推論範囲
 
 - **静的検査と実行時検査の差**: 静的抽出では AST から全状態・全入力を列挙し、TLC で到達可能性・不変条件・時相性質・カバレッジを網羅検証する。実行時デコレーターはコンストラクター閉鎖と型・範囲チェックのみを軽量に強制し、時相性質や到達可能性の探索は行わない。
-- **有限抽出・再生と非有界な記号畳み込みの違い**: `@machine` は宣言した有限の直積空間（上限 20000 評価）を具体的に列挙して TLC で検査し、Python 再生で実装と照合する。一方、任意長の操作列や上限のない整数に対する帰納的性質は有限列挙では扱えないため、Z3 を用いる非有界な記号畳み込みで検証する。詳細は [Symbolic-Proofs](https://github.com/watanko/cleanarch-gate/wiki/Symbolic-Proofs) を参照する。
-- **証明の外側**: 個別モデルの検証範囲は、宣言した有限状態、イベント入力、および弱公平性の仮定に限られる。DB や外部システムとの並行実行、複数モデル間の相互作用、永続化層の整合性は、[Transactions](https://github.com/watanko/cleanarch-gate/wiki/Transactions) や [Alloy-and-Conformance](https://github.com/watanko/cleanarch-gate/wiki/Alloy-and-Conformance) など別の検証層で扱う。
+- **有限抽出・再生と非有界な記号畳み込みの違い**: `@machine` は宣言した有限の直積空間（上限 20000 評価）を具体的に列挙して TLC で検査し、Python 再生で実装と照合する。一方、任意長の操作列や上限のない整数に対する帰納的性質は有限列挙では扱えないため、Z3 を用いる非有界な記号畳み込みで検証する。詳細は [Symbolic-Proofs](https://github.com/watanko/cleanarch-spec/wiki/Symbolic-Proofs) を参照する。
+- **証明の外側**: 個別モデルの検証範囲は、宣言した有限状態、イベント入力、および弱公平性の仮定に限られる。DB や外部システムとの並行実行、複数モデル間の相互作用、永続化層の整合性は、[Transactions](https://github.com/watanko/cleanarch-spec/wiki/Transactions) や [Alloy-and-Conformance](https://github.com/watanko/cleanarch-spec/wiki/Alloy-and-Conformance) など別の検証層で扱う。
 
 ## 関連ページ
 
-- [Home](https://github.com/watanko/cleanarch-gate/wiki/Home) — 仕様ガイドの入口
-- [Domain-Language](https://github.com/watanko/cleanarch-gate/wiki/Domain-Language) — ドメインの Python 部分言語
-- [Symbolic-Proofs](https://github.com/watanko/cleanarch-gate/wiki/Symbolic-Proofs) — Z3 の関数・決定表・畳み込み検証
-- [CLI-and-Configuration](https://github.com/watanko/cleanarch-gate/wiki/CLI-and-Configuration) — CLI と設定のリファレンス
-- [Diagnostics](https://github.com/watanko/cleanarch-gate/wiki/Diagnostics) — 診断コードの完全な索引
+- [Home](https://github.com/watanko/cleanarch-spec/wiki/Home) — 仕様ガイドの入口
+- [Domain-Language](https://github.com/watanko/cleanarch-spec/wiki/Domain-Language) — ドメインの Python 部分言語
+- [Symbolic-Proofs](https://github.com/watanko/cleanarch-spec/wiki/Symbolic-Proofs) — Z3 の関数・決定表・畳み込み検証
+- [CLI-and-Configuration](https://github.com/watanko/cleanarch-spec/wiki/CLI-and-Configuration) — CLI と設定のリファレンス
+- [Diagnostics](https://github.com/watanko/cleanarch-spec/wiki/Diagnostics) — 診断コードの完全な索引

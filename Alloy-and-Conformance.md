@@ -1,12 +1,12 @@
 # Alloy と実装の適合検査
 
-CleanArch Gate は、リレーショナルなアクセス制御や所有関係の仕様を Alloy で有限スコープ検証し、そのモデルが生成した具体例を SQLite 上の実装へ流し込んで適合検査（conformance）を行う。モデルの不整合と、モデルと実装の乖離をひとつの検証フローで検出できる。
+CleanArch Spec は、リレーショナルなアクセス制御や所有関係の仕様を Alloy で有限スコープ検証し、そのモデルが生成した具体例を SQLite 上の実装へ流し込んで適合検査（conformance）を行う。モデルの不整合と、モデルと実装の乖離をひとつの検証フローで検出できる。
 
-このページでは、Alloy 仕様の配置規約と実行条件、診断コード `CA162` の解釈、そして `verification.toml` で定義する実 DB 適合検査の仕組みを扱う。`verification.toml` 全体の構造は [Verification-Manifest](https://github.com/watanko/cleanarch-gate/wiki/Verification-Manifest)、トランザクションやマイグレーションの検証は [Transactions](https://github.com/watanko/cleanarch-gate/wiki/Transactions) と [Migrations](https://github.com/watanko/cleanarch-gate/wiki/Migrations) を参照する。
+このページでは、Alloy 仕様の配置規約と実行条件、診断コード `CA162` の解釈、そして `verification.toml` で定義する実 DB 適合検査の仕組みを扱う。`verification.toml` 全体の構造は [Verification-Manifest](https://github.com/watanko/cleanarch-spec/wiki/Verification-Manifest)、トランザクションやマイグレーションの検証は [Transactions](https://github.com/watanko/cleanarch-spec/wiki/Transactions) と [Migrations](https://github.com/watanko/cleanarch-spec/wiki/Migrations) を参照する。
 
 ## Alloy 仕様の配置と実行環境
 
-Alloy 仕様はプロジェクト直下の `formal/` ディレクトリに配置する。読み込み処理は [alloy.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/alloy.py#L22-L44) で定義されている。
+Alloy 仕様はプロジェクト直下の `formal/` ディレクトリに配置する。読み込み処理は [alloy.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/alloy.py#L22-L44) で定義されている。
 
 | 項目 | 規約 |
 | --- | --- |
@@ -21,7 +21,7 @@ Alloy 仕様はプロジェクト直下の `formal/` ディレクトリに配置
 
 ## `run` と `check` の対・スコープ・診断 `CA162`
 
-CleanArch Gate は「前提条件が矛盾して空虚に成立する `check`」を防ぐため、すべての `.als` ファイルに `run` と `check` の両方を要求する。検証ロジックは [alloy.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/alloy.py#L183-L234) にある。
+CleanArch Spec は「前提条件が矛盾して空虚に成立する `check`」を防ぐため、すべての `.als` ファイルに `run` と `check` の両方を要求する。検証ロジックは [alloy.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/alloy.py#L183-L234) にある。
 
 ### 受理される条件と拒否される条件
 
@@ -39,11 +39,11 @@ CleanArch Gate は「前提条件が矛盾して空虚に成立する `check`」
 | `formal/<file>: CA162 check <name> needs a satisfiable run in the same scope.` | `check` コマンド `<name>` と同一スコープで充足する `run` が存在しない。同じ `for ...` 条件の `run` を追加するか、既存の `run` が充足するように修正する。 |
 | `formal/<file>: CA162 counterexample for <name>: {...}` | `check` コマンド `<name>` に反例が見つかった。末尾の JSON に反例インスタンスが出力されるため、述語やアサーションの条件を見直す。 |
 
-診断コードの一覧は [Diagnostics](https://github.com/watanko/cleanarch-gate/wiki/Diagnostics) にある。
+診断コードの一覧は [Diagnostics](https://github.com/watanko/cleanarch-spec/wiki/Diagnostics) にある。
 
 ## 実 DB 適合検査（`[[conformance]]`）の設定
 
-`verification.toml` に `[[conformance]]` を書くと、Alloy の `run` コマンドが生成した具体例を実際の SQLite データベースへ投入し、対象ユースケースの許可・拒否と行更新を検査できる。スキーマ検証は [verification_plan.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/verification_plan.py#L185-L235) で行われる。
+`verification.toml` に `[[conformance]]` を書くと、Alloy の `run` コマンドが生成した具体例を実際の SQLite データベースへ投入し、対象ユースケースの許可・拒否と行更新を検査できる。スキーマ検証は [verification_plan.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/verification_plan.py#L185-L235) で行われる。
 
 ### `[[conformance]]` の全キー
 
@@ -74,7 +74,7 @@ CleanArch Gate は「前提条件が矛盾して空虚に成立する `check`」
 
 ## XML から `seed`・`invoke`・テーブル検証までの流れ
 
-適合検査の実行は [verification_worker.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/verification_worker.py#L251-L327) が担う。各ケースは独立した SQLite ファイル `instance-<index>.sqlite3` で実行される。
+適合検査の実行は [verification_worker.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/verification_worker.py#L251-L327) が担う。各ケースは独立した SQLite ファイル `instance-<index>.sqlite3` で実行される。
 
 1. **XML インスタンスの抽出**: `alloy.py` の `_xml_instance` が `<command>-solution-0.xml` を読み込み、次の辞書形式へ変換する。
    - `signatures`: `{シグネチャ名: [アトム名, ...]}`（組み込みシグネチャを除外し、`this/` 接頭辞を除去）
@@ -89,7 +89,7 @@ CleanArch Gate は「前提条件が矛盾して空虚に成立する `check`」
 
 ## 3 例の構成パターン（`allowed` / `crossTenant` / `missingDelegation`）
 
-スキャフォールド（[scaffold_verification.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/scaffold_verification.py#L25-L106)）では、マルチテナントの文書リネーム権限を 1 つの許可例と 2 つの拒否例で検証する構成を示している。
+スキャフォールド（[scaffold_verification.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/scaffold_verification.py#L25-L106)）では、マルチテナントの文書リネーム権限を 1 つの許可例と 2 つの拒否例で検証する構成を示している。
 
 ```alloy
 sig Tenant {}
@@ -153,12 +153,12 @@ bindings = { actor = "$missingDelegation_actor", document = "$missingDelegation_
 
 ## 検証範囲と限界
 
-Alloy 検証は指定した全体スコープ（1〜12）内の有界モデル検査であり、スコープを超える規模の反例は探索しない。また、適合検査が検証するのは各 `run` コマンドの最初の解（`<command>-solution-0.xml`）に対する `table` の単一列更新または無変更であり、複数テーブルの原子性や旧スキーマ互換はそれぞれ [Transactions](https://github.com/watanko/cleanarch-gate/wiki/Transactions) と [Migrations](https://github.com/watanko/cleanarch-gate/wiki/Migrations) が担当する。
+Alloy 検証は指定した全体スコープ（1〜12）内の有界モデル検査であり、スコープを超える規模の反例は探索しない。また、適合検査が検証するのは各 `run` コマンドの最初の解（`<command>-solution-0.xml`）に対する `table` の単一列更新または無変更であり、複数テーブルの原子性や旧スキーマ互換はそれぞれ [Transactions](https://github.com/watanko/cleanarch-spec/wiki/Transactions) と [Migrations](https://github.com/watanko/cleanarch-spec/wiki/Migrations) が担当する。
 
 ## 関連ページ
 
-- [Home](https://github.com/watanko/cleanarch-gate/wiki/Home) — 仕様ガイドの入口
-- [Verification-Manifest](https://github.com/watanko/cleanarch-gate/wiki/Verification-Manifest) — `verification.toml` 全仕様
-- [Transactions](https://github.com/watanko/cleanarch-gate/wiki/Transactions) — 副作用とトランザクションの検証
-- [Migrations](https://github.com/watanko/cleanarch-gate/wiki/Migrations) — SQLite マイグレーションと旧版互換
-- [Diagnostics](https://github.com/watanko/cleanarch-gate/wiki/Diagnostics) — 診断コードの完全な索引
+- [Home](https://github.com/watanko/cleanarch-spec/wiki/Home) — 仕様ガイドの入口
+- [Verification-Manifest](https://github.com/watanko/cleanarch-spec/wiki/Verification-Manifest) — `verification.toml` 全仕様
+- [Transactions](https://github.com/watanko/cleanarch-spec/wiki/Transactions) — 副作用とトランザクションの検証
+- [Migrations](https://github.com/watanko/cleanarch-spec/wiki/Migrations) — SQLite マイグレーションと旧版互換
+- [Diagnostics](https://github.com/watanko/cleanarch-spec/wiki/Diagnostics) — 診断コードの完全な索引

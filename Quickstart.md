@@ -1,8 +1,8 @@
 # 導入、利用と CI
 
-CleanArch Gate `0.8.0` を公開リポジトリから取得し、サンプルプロジェクト `task_demo` を生成して検証・実行するまでの手順をまとめる。あわせて生成先の CI 設定、既存プロジェクトへの段階導入、よくある失敗の対処も示す。
+CleanArch Spec `0.9.0` を公開リポジトリから取得し、サンプルプロジェクト `task_demo` を生成して検証・実行するまでの手順をまとめる。あわせて生成先の CI 設定、既存プロジェクトへの段階導入、よくある失敗の対処も示す。
 
-全体像は [仕様ガイドの入口](https://github.com/watanko/cleanarch-gate/wiki/Home)、コマンドと設定の詳細は [CLI と設定のリファレンス](https://github.com/watanko/cleanarch-gate/wiki/CLI-and-Configuration) を参照する。
+全体像は [仕様ガイドの入口](https://github.com/watanko/cleanarch-spec/wiki/Home)、コマンドと設定の詳細は [CLI と設定のリファレンス](https://github.com/watanko/cleanarch-spec/wiki/CLI-and-Configuration) を参照する。
 
 ## 前提ツール
 
@@ -13,18 +13,20 @@ CleanArch Gate `0.8.0` を公開リポジトリから取得し、サンプルプ
 | Python | 実行・検査ランタイム | `>=3.11`（生成 CI では 3.11 と 3.14 を対象にする） |
 | Java | TLC と Alloy の実行 | 生成 CI では Temurin の Java 21 を使用する |
 
+CleanArch Gate からの更新では配布名と import 名を入れ替える。[移行手順](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/README.md#cleanarch-gate-から移行する)
+
 ## 公開リポジトリの取得と wheel の作成
 
-フレームワーク本体を取得し、依存環境を同期して wheel を生成する。手順は [README.md](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/README.md) に基づく。
+フレームワーク本体を取得し、依存環境を同期して wheel を生成する。手順は [README.md](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/README.md) に基づく。
 
 ```sh
-git clone https://github.com/watanko/cleanarch-gate.git
-cd cleanarch-gate
+git clone https://github.com/watanko/cleanarch-spec.git
+cd cleanarch-spec
 uv sync --locked
 uv build --wheel
 ```
 
-`uv build --wheel` を実行すると、`dist/cleanarch_gate-0.8.0-py3-none-any.whl` が生成される。
+`uv build --wheel` を実行すると、`dist/cleanarch_spec-0.9.0-py3-none-any.whl` が生成される。
 
 ## サンプルプロジェクトの生成と実行
 
@@ -35,19 +37,19 @@ uv build --wheel
 ```sh
 uv run --locked cleanarch init ../task-demo --package task_demo
 mkdir -p ../task-demo/vendor
-cp dist/cleanarch_gate-0.8.0-py3-none-any.whl ../task-demo/vendor/
+cp dist/cleanarch_spec-0.9.0-py3-none-any.whl ../task-demo/vendor/
 
 cd ../task-demo
-uv add vendor/cleanarch_gate-0.8.0-py3-none-any.whl
+uv add vendor/cleanarch_spec-0.9.0-py3-none-any.whl
 ```
 
 `uv add` により `pyproject.toml` と `uv.lock` が更新される。
 
-`cleanarch init` の挙動は [scaffold.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/scaffold.py) で定義されている。
+`cleanarch init` の挙動は [scaffold.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/scaffold.py) で定義されている。
 
 | オプション・指定 | 認識される内容 | 拒否される内容 |
 | --- | --- | --- |
-| `--package` | 小文字英数字とアンダースコアからなる有効な Python パッケージ名（例: `task_demo`） | 大文字・ハイフン始まりなどの不正名、または `cleanarch-gate`、`ruff`、`ty`、`tests`、`hypothesis`、`z3-solver` と衝突する名前 |
+| `--package` | 小文字英数字とアンダースコアからなる有効な Python パッケージ名（例: `task_demo`） | 大文字・ハイフン始まりなどの不正名、または `cleanarch-spec`、`ruff`、`ty`、`tests`、`hypothesis`、`z3-solver` と衝突する名前 |
 | 既定（`--basic` なし） | `verification.toml`、`migrations/0001.sql`、`migrations/0002.sql`、検証用ドライバとテスト、および `--require-verification` を含む CI を生成する | 既存ディレクトリへの上書き生成 |
 | `--basic` | 最小構成のテンプレートを生成し、検証マニフェスト・マイグレーション・`--require-verification` を省く | 既存ディレクトリへの上書き生成 |
 
@@ -67,17 +69,17 @@ uv run --locked cleanarch verify --require-models --require-proofs --require-tes
 - `python -m task_demo.bootstrap "仕様を読む" --db tasks.sqlite3` は `tasks.sqlite3` にタスクを保存し、`Saved:` を含む結果を出力する。
 - `cleanarch verify` はモデル検査（`--require-models`）、Z3/Alloy 証明（`--require-proofs`）、レイヤ別テスト（`--require-tests`）、`verification.toml` に基づく副作用・適合・移行検証（`--require-verification`）、および変異テスト（`--mutate`）をまとめて実行し、`quality-tests.json` と `verification-report.json` を書き出す。
 
-各項目の詳細は [レイヤ別のテストと再利用する契約](https://github.com/watanko/cleanarch-gate/wiki/Layered-Tests)、[変異テストと結果の解釈](https://github.com/watanko/cleanarch-gate/wiki/Mutation-Testing)、[verification.toml 全仕様](https://github.com/watanko/cleanarch-gate/wiki/Verification-Manifest) を参照する。
+各項目の詳細は [レイヤ別のテストと再利用する契約](https://github.com/watanko/cleanarch-spec/wiki/Layered-Tests)、[変異テストと結果の解釈](https://github.com/watanko/cleanarch-spec/wiki/Mutation-Testing)、[verification.toml 全仕様](https://github.com/watanko/cleanarch-spec/wiki/Verification-Manifest) を参照する。
 
 ## CI とアーティファクト
 
-生成された `.github/workflows/quality.yml`（[scaffold.py](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/src/cleanarch_gate/infrastructure/scaffold.py#L125-L163)）は、Python `3.11` と `3.14` のマトリクスで Java 21（Temurin）と uv をセットアップし、`uv sync --locked` の後に `cleanarch verify` を実行する。
+生成された `.github/workflows/quality.yml`（[scaffold.py](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/src/cleanarch_spec/infrastructure/scaffold.py#L125-L163)）は、Python `3.11` と `3.14` のマトリクスで Java 21（Temurin）と uv をセットアップし、`uv sync --locked` の後に `cleanarch verify` を実行する。
 
 - 既定生成では `--require-models --require-proofs --require-tests --require-verification --verification-report verification-report.json --mutate --test-report quality-tests.json` を実行し、`quality-tests.json` と `verification-report.json` を `if: always()` でアーティファクト `quality-tests-<python-version>` として保存する。
 - `--basic` で生成した場合は `--require-verification` と `verification-report.json` が除かれ、`quality-tests.json` のみを保存する。
-- CI でオフライン解決や再現性を保つため、`uv.lock` と `vendor/cleanarch_gate-0.8.0-py3-none-any.whl` をリポジトリにコミットする。`.gitignore` では `quality-tests.json`、`verification-report.json`、`*.sqlite3` が除外される。
+- CI でオフライン解決や再現性を保つため、`uv.lock` と `vendor/cleanarch_spec-0.9.0-py3-none-any.whl` をリポジトリにコミットする。`.gitignore` では `quality-tests.json`、`verification-report.json`、`*.sqlite3` が除外される。
 
-フレームワーク本体の CI 定義は [.github/workflows/architecture.yml](https://github.com/watanko/cleanarch-gate/blob/784e3e39c0acb9f0b0d8d6ecc032087555ac5ae8/.github/workflows/architecture.yml) にあり、本体のテストに加えて生成プロジェクトの `verify` も実行する構成になっている。
+フレームワーク本体の CI 定義は [.github/workflows/architecture.yml](https://github.com/watanko/cleanarch-spec/blob/3b75461e0e9ba72c43b639b4205f95c5ae0ecb6f/.github/workflows/architecture.yml) にあり、本体のテストに加えて生成プロジェクトの `verify` も実行する構成になっている。
 
 ## 既存プロジェクトへの段階導入
 
@@ -96,7 +98,7 @@ profile = "imports"
 | 2. strict 化 | `profile = "strict"` | 依存境界に加え、strict の Python 宣言・制約を検査する |
 | 3. 形式検証の必須化 | `require-models = true` と CI での `verify --require-models --require-proofs` | 形式モデルと証明の通過を必須にし、`imports` への緩和やプロファイル削除も失敗にする |
 
-レイヤ設計は [役割、依存グラフと import](https://github.com/watanko/cleanarch-gate/wiki/Architecture)、strict の制約は [strict の Python 宣言と制約](https://github.com/watanko/cleanarch-gate/wiki/Strict-Python) を参照する。
+レイヤ設計は [役割、依存グラフと import](https://github.com/watanko/cleanarch-spec/wiki/Architecture)、strict の制約は [strict の Python 宣言と制約](https://github.com/watanko/cleanarch-spec/wiki/Strict-Python) を参照する。
 
 ## よくある失敗と対処
 
@@ -111,12 +113,12 @@ uv run --locked ruff format src tests
 
 ### `--package` の命名エラー
 
-`--package` にハイフンや大文字を含む名前、あるいは `tests` や `cleanarch-gate` など依存と衝突する名前を渡すと、`cleanarch init` は設定エラーで停止する。`task_demo` のような小文字スネークケースの独立した名前を指定する。
+`--package` にハイフンや大文字を含む名前、あるいは `tests` や `cleanarch-spec` など依存と衝突する名前を渡すと、`cleanarch init` は設定エラーで停止する。`task_demo` のような小文字スネークケースの独立した名前を指定する。
 
 ### `uv sync --locked` の失敗
 
-`vendor/cleanarch_gate-0.8.0-py3-none-any.whl` や `uv.lock` がリポジトリに含まれていないと、別環境や CI での `uv sync --locked` が失敗する。ローカルで `uv add` した後の `uv.lock` と `vendor/` の wheel を両方コミットする。
+`vendor/cleanarch_spec-0.9.0-py3-none-any.whl` や `uv.lock` がリポジトリに含まれていないと、別環境や CI での `uv sync --locked` が失敗する。ローカルで `uv add` した後の `uv.lock` と `vendor/` の wheel を両方コミットする。
 
 ### Java 未導入によるモデル・証明検証の失敗
 
-`--require-models` や `--require-proofs` を付けて `verify` を実行する際、Java が入っていない環境では TLC や Alloy の起動に失敗する。ローカルでも Java 21 を用意するか、CI 環境で実行する。その他の診断コードの読み方は [診断コードの完全な索引](https://github.com/watanko/cleanarch-gate/wiki/Diagnostics) を参照する。
+`--require-models` や `--require-proofs` を付けて `verify` を実行する際、Java が入っていない環境では TLC や Alloy の起動に失敗する。ローカルでも Java 21 を用意するか、CI 環境で実行する。その他の診断コードの読み方は [診断コードの完全な索引](https://github.com/watanko/cleanarch-spec/wiki/Diagnostics) を参照する。
